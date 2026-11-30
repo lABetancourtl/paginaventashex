@@ -42,6 +42,7 @@ using System.Threading.RateLimiting;
 using PaginaVentasNet.Api.Modules.Cart.Application.Ports;
 using PaginaVentasNet.Api.Modules.Cart.Infrastructure;
 using PaginaVentasNet.Api.Modules.Cart.Application.UseCases;
+using PaginaVentasNet.Api.Modules.Cart.Application.UseCases.Admin;
 using PaginaVentasNet.Api.Modules.Orders.Application.Ports;
 using PaginaVentasNet.Api.Modules.Orders.Infrastructure;
 using PaginaVentasNet.Api.Modules.Orders.Application.UseCases;
@@ -234,6 +235,13 @@ builder.Services.AddScoped<AddCartItemUseCase>();
 builder.Services.AddScoped<UpdateCartItemUseCase>();
 builder.Services.AddScoped<RemoveCartItemUseCase>();
 builder.Services.AddScoped<ClearCartUseCase>();
+builder.Services.AddScoped<MergeGuestCartUseCase>();
+builder.Services.AddHostedService<GuestCartCleanupService>();
+builder.Services.AddScoped<IAdminCartQueries, AdminCartQueries>();
+builder.Services.AddScoped<AdminSearchCartsUseCase>();
+builder.Services.AddScoped<AdminGetCartDetailUseCase>();
+builder.Services.AddScoped<AdminGetCartSummaryUseCase>();
+builder.Services.AddScoped<AdminGetCartDemandUseCase>();
 
 // Orders
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();

@@ -4,7 +4,7 @@ using PaginaVentasNet.Api.Modules.Cart.Application.Ports;
 namespace PaginaVentasNet.Api.Modules.Cart.Application.UseCases;
 
 /// <summary>
-/// Caso de uso para obtener el carrito del usuario autenticado.
+/// Caso de uso para obtener el carrito de un usuario o de un invitado.
 /// Si no tiene carrito, retorna uno vacío.
 /// </summary>
 public class GetCartUseCase
@@ -16,9 +16,12 @@ public class GetCartUseCase
         _repository = repository;
     }
 
-    public async Task<CartResponseDto> ExecuteAsync(int usuarioId)
+    public async Task<CartResponseDto> ExecuteAsync(CartOwner? owner)
     {
-        var cart = await _repository.GetCartDtoByUsuarioIdAsync(usuarioId);
+        if (owner is null)
+            return new CartResponseDto();
+
+        var cart = await _repository.GetCartDtoByOwnerAsync(owner);
 
         return cart ?? new CartResponseDto();
     }

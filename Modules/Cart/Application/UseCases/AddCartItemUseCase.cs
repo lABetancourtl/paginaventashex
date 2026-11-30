@@ -11,7 +11,9 @@ namespace PaginaVentasNet.Api.Modules.Cart.Application.UseCases;
 /// La variante debe estar activa y su producto debe ser visible en la tienda
 /// (producto, subcategoría y categoría principal activos).
 /// Si la variante ya está en el carrito, suma la cantidad.
-/// Si el usuario no tiene carrito, lo crea automáticamente.
+/// Si el dueño no tiene carrito, lo crea automáticamente: para un usuario, ligado a su Id;
+/// para un invitado (sin token o con un token que ya no existe), con un token nuevo
+/// generado por el servidor que se devuelve en el resultado.
 /// </summary>
 public class AddCartItemUseCase
 {
@@ -29,7 +31,7 @@ public class AddCartItemUseCase
         _variantRepository = variantRepository;
     }
 
-    public async Task ExecuteAsync(int usuarioId, AddCartItemDto dto)
+    public async Task<AddCartItemResultDto> ExecuteAsync(CartOwner? owner, AddCartItemDto dto)
     {
         var unavailable = $"La variante con Id '{dto.VariantId}' no existe o no está disponible.";
 
@@ -45,11 +47,16 @@ public class AddCartItemUseCase
             throw new InvalidOperationException(
                 $"No hay suficiente stock. Stock disponible: {variant.Stock}.");
 
-        var cart = await _cartRepository.GetByUsuarioIdAsync(usuarioId);
+        var cart = owner is null ? null : await _cartRepository.GetByOwnerAsync(owner);
+        Guid? newGuestToken = null;
 
         if (cart is null)
         {
-            cart = ShoppingCart.Create(usuarioId);
+            cart = owner?.UsuarioId is int usuarioId
+                ? ShoppingCart.CreateForUser(usuarioId)
+                : ShoppingCart.CreateForGuest();
+
+            newGuestToken = cart.GuestToken;
             await _cartRepository.AddAsync(cart);
             await _cartRepository.SaveChangesAsync();
         }
@@ -72,6 +79,9 @@ public class AddCartItemUseCase
             await _cartRepository.AddItemAsync(item);
         }
 
+        cart.Touch();
         await _cartRepository.SaveChangesAsync();
+
+        return new AddCartItemResultDto { GuestToken = newGuestToken };
     }
 }

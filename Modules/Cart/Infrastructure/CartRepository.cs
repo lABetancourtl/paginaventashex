@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PaginaVentasNet.Api.Data;
+using PaginaVentasNet.Api.Modules.Cart.Application;
 using PaginaVentasNet.Api.Modules.Cart.Application.Dtos;
 using PaginaVentasNet.Api.Modules.Cart.Application.Ports;
 using PaginaVentasNet.Api.Modules.Cart.Domain;
@@ -16,17 +17,21 @@ public class CartRepository : ICartRepository
         _context = context;
     }
 
-    public async Task<ShoppingCart?> GetByUsuarioIdAsync(int usuarioId)
+    public async Task<ShoppingCart?> GetByOwnerAsync(CartOwner owner)
     {
-        return await _context.Carts
+        return await ByOwner(owner)
             .Include(c => c.Items)
-            .FirstOrDefaultAsync(c => c.UsuarioId == usuarioId);
+            .FirstOrDefaultAsync();
     }
 
-    public async Task<CartResponseDto?> GetCartDtoByUsuarioIdAsync(int usuarioId)
+    public Task<ShoppingCart?> GetByUsuarioIdAsync(int usuarioId)
     {
-        return await _context.Carts
-            .Where(c => c.UsuarioId == usuarioId)
+        return GetByOwnerAsync(CartOwner.ForUser(usuarioId));
+    }
+
+    public async Task<CartResponseDto?> GetCartDtoByOwnerAsync(CartOwner owner)
+    {
+        return await ByOwner(owner)
             .Select(c => new CartResponseDto
             {
                 Id = c.Id,
@@ -82,6 +87,12 @@ public class CartRepository : ICartRepository
         return Task.CompletedTask;
     }
 
+    public Task RemoveAsync(ShoppingCart cart)
+    {
+        _context.Carts.Remove(cart);
+        return Task.CompletedTask;
+    }
+
     public async Task ClearItemsAsync(int cartId)
     {
         var items = await _context.CartItems
@@ -91,8 +102,26 @@ public class CartRepository : ICartRepository
         _context.CartItems.RemoveRange(items);
     }
 
+    /// <summary>
+    /// Borra los carritos de invitado sin actividad desde la fecha indicada.
+    /// Los items se borran en cascada en la base de datos.
+    /// </summary>
+    public async Task<int> DeleteExpiredGuestCartsAsync(DateTime cutoffUtc)
+    {
+        return await _context.Carts
+            .Where(c => c.GuestToken != null && c.UpdatedAtUtc < cutoffUtc)
+            .ExecuteDeleteAsync();
+    }
+
     public async Task SaveChangesAsync()
     {
         await _context.SaveChangesAsync();
+    }
+
+    private IQueryable<ShoppingCart> ByOwner(CartOwner owner)
+    {
+        return owner.IsGuest
+            ? _context.Carts.Where(c => c.GuestToken == owner.GuestToken)
+            : _context.Carts.Where(c => c.UsuarioId == owner.UsuarioId);
     }
 }

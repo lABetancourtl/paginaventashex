@@ -68,15 +68,31 @@ namespace PaginaVentasNet.Api.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("UsuarioId")
+                    b.Property<Guid?>("GuestToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UsuarioId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UsuarioId")
-                        .IsUnique();
+                    b.HasIndex("GuestToken")
+                        .IsUnique()
+                        .HasFilter("\"GuestToken\" IS NOT NULL");
 
-                    b.ToTable("Carts");
+                    b.HasIndex("UpdatedAtUtc");
+
+                    b.HasIndex("UsuarioId")
+                        .IsUnique()
+                        .HasFilter("\"UsuarioId\" IS NOT NULL");
+
+                    b.ToTable("Carts", t =>
+                        {
+                            t.HasCheckConstraint("CK_Carts_Owner", "(\"UsuarioId\" IS NOT NULL AND \"GuestToken\" IS NULL) OR (\"UsuarioId\" IS NULL AND \"GuestToken\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("PaginaVentasNet.Api.Modules.Catalog.Domain.Category", b =>

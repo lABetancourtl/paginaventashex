@@ -21,10 +21,10 @@ public class UpdateCartItemUseCase
         _variantRepository = variantRepository;
     }
 
-    public async Task ExecuteAsync(int usuarioId, int itemId, UpdateCartItemDto dto)
+    public async Task ExecuteAsync(CartOwner owner, int itemId, UpdateCartItemDto dto)
     {
         var item = await _cartRepository.GetItemByIdAsync(itemId);
-        var cart = await _cartRepository.GetByUsuarioIdAsync(usuarioId);
+        var cart = await _cartRepository.GetByOwnerAsync(owner);
 
         if (item is null || cart is null || item.CartId != cart.Id)
             throw new InvalidOperationException(
@@ -41,6 +41,7 @@ public class UpdateCartItemUseCase
                 $"No hay suficiente stock. Stock disponible: {variant.Stock}.");
 
         item.UpdateQuantity(dto.Quantity);
+        cart.Touch();
         await _cartRepository.SaveChangesAsync();
     }
 }
