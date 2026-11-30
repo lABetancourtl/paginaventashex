@@ -109,4 +109,11 @@ public class OrderRepository : IOrderRepository
     {
         await _context.SaveChangesAsync();
     }
+
+    public async Task ExecuteInTransactionAsync(Func<Task> work)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        await work();
+        await transaction.CommitAsync();
+    }
 }

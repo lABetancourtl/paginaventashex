@@ -23,6 +23,15 @@ public class ProductVariantConfiguration : IEntityTypeConfiguration<ProductVaria
         builder.Property(v => v.IsActive)
             .IsRequired();
 
+        // xmin de PostgreSQL como token de concurrencia: no crea columna nueva
+        builder.Property(v => v.Version)
+            .IsRowVersion();
+
+        builder.HasMany(v => v.Movements)
+            .WithOne()
+            .HasForeignKey(m => m.VariantId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasOne<Product>()
             .WithMany(p => p.Variants)
             .HasForeignKey(v => v.ProductId)

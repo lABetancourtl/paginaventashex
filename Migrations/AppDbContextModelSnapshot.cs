@@ -260,6 +260,12 @@ namespace PaginaVentasNet.Api.Migrations
                     b.Property<int>("Stock")
                         .HasColumnType("integer");
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ColorId");
@@ -312,6 +318,52 @@ namespace PaginaVentasNet.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Sizes");
+                });
+
+            modelBuilder.Entity("PaginaVentasNet.Api.Modules.Catalog.Domain.StockMovement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatedByUsuarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StockAfter")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<int>("VariantId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("VariantId", "CreatedAtUtc");
+
+                    b.ToTable("StockMovements");
                 });
 
             modelBuilder.Entity("PaginaVentasNet.Api.Modules.Geography.Domain.Departamento", b =>
@@ -895,6 +947,15 @@ namespace PaginaVentasNet.Api.Migrations
                     b.Navigation("Size");
                 });
 
+            modelBuilder.Entity("PaginaVentasNet.Api.Modules.Catalog.Domain.StockMovement", b =>
+                {
+                    b.HasOne("PaginaVentasNet.Api.Modules.Catalog.Domain.ProductVariant", null)
+                        .WithMany("Movements")
+                        .HasForeignKey("VariantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PaginaVentasNet.Api.Modules.Geography.Domain.Municipio", b =>
                 {
                     b.HasOne("PaginaVentasNet.Api.Modules.Geography.Domain.Departamento", "Departamento")
@@ -998,6 +1059,11 @@ namespace PaginaVentasNet.Api.Migrations
                     b.Navigation("Media");
 
                     b.Navigation("Variants");
+                });
+
+            modelBuilder.Entity("PaginaVentasNet.Api.Modules.Catalog.Domain.ProductVariant", b =>
+                {
+                    b.Navigation("Movements");
                 });
 
             modelBuilder.Entity("PaginaVentasNet.Api.Modules.Geography.Domain.Departamento", b =>

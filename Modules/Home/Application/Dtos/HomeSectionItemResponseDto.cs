@@ -14,7 +14,7 @@ public class HomeSectionItemResponseDto
     public int DisplayOrder { get; set; }
 
     /// <summary>
-    /// Imagen 4:5 para celular. La tienda solo la usa si el banner tiene un único medio.
+    /// Imagen 4:5 o 9:16 para celular (el formato va en la URL: ar_4:5 o ar_9:16). La tienda solo la usa si el banner tiene un único medio.
     /// </summary>
     public string? MobileUrl { get; set; }
 }

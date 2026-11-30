@@ -200,6 +200,11 @@ public class ProductRepository : IProductRepository
                     .Where(m => m.MediaType == MediaType.Image && m.DisplayOrder == 2)
                     .Select(m => m.Url)
                     .FirstOrDefault(),
+                CatalogImageUrls = p.Media
+                    .Where(m => m.MediaType == MediaType.Image)
+                    .OrderBy(m => m.DisplayOrder)
+                    .Select(m => m.Url)
+                    .ToList(),
                 InStock = p.Variants.Any(v => v.IsActive && v.Stock > 0),
                 Media = new List<ProductMediaResponseDto>(),
                 CreatedAtUtc = p.CreatedAtUtc

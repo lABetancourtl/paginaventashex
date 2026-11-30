@@ -16,6 +16,12 @@ public class ProductResponseDto
     public string CategoryName { get; set; } = string.Empty;
     public string? CatalogMainUrl { get; set; }
     public string? CatalogHoverUrl { get; set; } 
+
+    /// <summary>
+    /// Todas las fotos del producto, en orden. Solo se llena en la búsqueda de la tienda:
+    /// en celular, la tarjeta deja pasarlas sin entrar al detalle.
+    /// </summary>
+    public List<string> CatalogImageUrls { get; set; } = new();
     public List<ProductMediaResponseDto> Media { get; set; } = new();
     public DateTime CreatedAtUtc { get; set; }
     public int? DiscountPercent { get; set; }

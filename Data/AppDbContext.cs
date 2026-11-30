@@ -14,6 +14,7 @@ using PaginaVentasNet.Api.Modules.Orders.Infrastructure;
 using PaginaVentasNet.Api.Modules.Payments.Domain;
 using PaginaVentasNet.Api.Modules.Payments.Infrastructure;
 using PaginaVentasNet.Api.Modules.Catalog.Infrastructure.Variants;
+using PaginaVentasNet.Api.Modules.Catalog.Infrastructure.Inventory;
 using PaginaVentasNet.Api.Modules.Home.Domain;
 using PaginaVentasNet.Api.Modules.Home.Infrastructure;
 
@@ -35,6 +36,7 @@ public class AppDbContext : DbContext
     public DbSet<Size> Sizes { get; set; }
     public DbSet<Color> Colors { get; set; }
     public DbSet<ProductVariant> ProductVariants { get; set; }
+    public DbSet<StockMovement> StockMovements { get; set; }
     public DbSet<HomeSection> HomeSections { get; set; }
     public DbSet<HomeSectionItem> HomeSectionItems { get; set; }
     public DbSet<HomeSectionProduct> HomeSectionProducts { get; set; }
@@ -56,6 +58,7 @@ public class AppDbContext : DbContext
         modelBuilder.ApplyConfiguration(new SizeConfiguration());
         modelBuilder.ApplyConfiguration(new ColorConfiguration());
         modelBuilder.ApplyConfiguration(new ProductVariantConfiguration());
+        modelBuilder.ApplyConfiguration(new StockMovementConfiguration());
         modelBuilder.ApplyConfiguration(new HomeSectionConfiguration());
         modelBuilder.ApplyConfiguration(new HomeSectionItemConfiguration());
         modelBuilder.ApplyConfiguration(new HomeSectionProductConfiguration());

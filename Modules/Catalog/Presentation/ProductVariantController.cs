@@ -9,7 +9,8 @@ using PaginaVentasNet.Api.Modules.Catalog.Application.Variants.UseCases;
 namespace PaginaVentasNet.Api.Modules.Catalog.Presentation;
 
 /// <summary>
-/// Administración de las variantes (talla, color, SKU y stock) de un producto. Solo Admin.
+/// Administración de las variantes (talla, color y SKU) de un producto. Solo Admin.
+/// El stock inicial se indica al crear; después se maneja desde api/inventory.
 /// </summary>
 [Authorize(Roles = "Admin")]
 [Route("api/products/{productId:int}/variants")]
@@ -68,7 +69,7 @@ public class ProductVariantController : ApiController
     }
 
     /// <summary>
-    /// Edita una variante. Reemplaza la variante completa: si no se envía sizeId o colorId,
+    /// Edita el SKU y los atributos de una variante (no el stock). Reemplaza la variante completa: si no se envía sizeId o colorId,
     /// ese atributo queda en null. Los atributos solo cambian si es la única variante del producto.
     /// </summary>
     [HttpPut("{variantId:int}")]

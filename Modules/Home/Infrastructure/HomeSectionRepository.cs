@@ -102,6 +102,11 @@ public class HomeSectionRepository : IHomeSectionRepository
                             .Where(m => m.MediaType == MediaType.Image && m.DisplayOrder == 2)
                             .Select(m => m.Url)
                             .FirstOrDefault(),
+                        CatalogImageUrls = hp.Product.Media
+                            .Where(m => m.MediaType == MediaType.Image)
+                            .OrderBy(m => m.DisplayOrder)
+                            .Select(m => m.Url)
+                            .ToList(),
                         InStock = hp.Product.Variants.Any(v => v.IsActive && v.Stock > 0)
                     })
                     .ToList()

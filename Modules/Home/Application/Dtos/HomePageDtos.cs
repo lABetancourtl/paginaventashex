@@ -33,7 +33,7 @@ public class HomePageItemDto
     public MediaType MediaType { get; set; }
 
     /// <summary>
-    /// Imagen 4:5 para celular. Solo viene cuando el banner tiene un único medio;
+    /// Imagen 4:5 o 9:16 para celular (el formato va en la URL: ar_4:5 o ar_9:16). Solo viene cuando el banner tiene un único medio;
     /// si es null, en celular se usa Url.
     /// </summary>
     public string? MobileUrl { get; set; }
@@ -58,5 +58,9 @@ public class HomePageProductDto
 
     public string? CatalogMainUrl { get; set; }
     public string? CatalogHoverUrl { get; set; }
+
+    /// <summary>Todas las fotos del producto, en orden: en celular la tarjeta deja pasarlas.</summary>
+    public List<string> CatalogImageUrls { get; set; } = new();
+
     public bool InStock { get; set; }
 }

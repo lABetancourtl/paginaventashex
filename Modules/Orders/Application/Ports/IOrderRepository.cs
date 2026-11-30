@@ -13,4 +13,10 @@ public interface IOrderRepository
     Task<List<OrderResponseDto>> GetAllAsync();
     Task<List<OrderResponseDto>> GetByRefundStatusAsync(RefundStatus status);
     Task SaveChangesAsync();
+
+    /// <summary>
+    /// Ejecuta el trabajo en una transacción: si algo falla, no se guarda nada.
+    /// Permite varios SaveChangesAsync (p. ej. para obtener el Id del pedido) sin perder la atomicidad.
+    /// </summary>
+    Task ExecuteInTransactionAsync(Func<Task> work);
 }

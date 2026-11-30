@@ -10,14 +10,18 @@ namespace PaginaVentasNet.Api.Modules.Home.Application.UseCases;
 /// <summary>
 /// Pone (o reemplaza) la imagen para celular del único medio de un banner.
 /// Solo se permite si el banner tiene un medio: con varios, el banner es un carrusel.
-/// La URL guardada pide a Cloudinary un recorte 4:5 centrado en lo importante de la foto,
-/// así que en celular siempre se ve en ese formato aunque la imagen subida tenga otro.
+/// La URL guardada pide a Cloudinary un recorte al formato elegido (4:5 o 9:16), centrado en lo
+/// importante de la foto, así que en celular siempre se ve en ese formato aunque la imagen subida
+/// tenga otro. El formato queda en la URL (ar_4:5 o ar_9:16): la tienda lo lee de ahí.
 /// </summary>
 public class SetHomeSectionItemMobileUseCase
 {
     private const string Folder = "paginaventas/home";
     private const long MaxImageBytes = 10L * 1024 * 1024;
-    private const string MobileTransformation = "c_fill,ar_4:5,g_auto";
+    private const string DefaultAspect = "4:5";
+
+    // Formatos permitidos para celular
+    private static readonly HashSet<string> Aspects = new(StringComparer.Ordinal) { "4:5", "9:16" };
 
     private static readonly HashSet<string> ImageTypes = new(StringComparer.OrdinalIgnoreCase)
         { "image/jpeg", "image/png", "image/webp", "image/gif" };
@@ -51,6 +55,7 @@ public class SetHomeSectionItemMobileUseCase
                 "La imagen para celular solo se puede agregar cuando el banner tiene un único medio.", 409);
 
         ValidateImage(dto.File);
+        var aspect = ResolveAspect(dto.Aspect);
 
         string url;
         string publicId;
@@ -70,7 +75,7 @@ public class SetHomeSectionItemMobileUseCase
 
         try
         {
-            item.SetMobileImage(ApplyMobileCrop(url), publicId);
+            item.SetMobileImage(ApplyMobileCrop(url, aspect), publicId);
             await _items.SaveChangesAsync();
         }
         catch
@@ -101,15 +106,28 @@ public class SetHomeSectionItemMobileUseCase
                 $"La imagen no puede superar {MaxImageBytes / (1024 * 1024)} MB.", 400);
     }
 
-    /// <summary>Inserta el recorte 4:5 en la URL de entrega de Cloudinary.</summary>
-    private static string ApplyMobileCrop(string url)
+    /// <summary>Sin formato, 4:5 (como antes); con uno que no se permite, error.</summary>
+    private static string ResolveAspect(string? aspect)
+    {
+        if (string.IsNullOrWhiteSpace(aspect)) return DefaultAspect;
+
+        var value = aspect.Trim();
+        if (!Aspects.Contains(value))
+            throw new AppException("HOME_ITEM_INVALID_FILE",
+                "El formato de la versión para celular debe ser 4:5 o 9:16.", 400);
+
+        return value;
+    }
+
+    /// <summary>Inserta el recorte al formato elegido en la URL de entrega de Cloudinary.</summary>
+    private static string ApplyMobileCrop(string url, string aspect)
     {
         const string marker = "/upload/";
         var index = url.IndexOf(marker, StringComparison.Ordinal);
 
         return index < 0
             ? url
-            : url.Insert(index + marker.Length, MobileTransformation + "/");
+            : url.Insert(index + marker.Length, $"c_fill,ar_{aspect},g_auto/");
     }
 
     private async Task TryDeleteFileAsync(string publicId)

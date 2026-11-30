@@ -54,7 +54,7 @@ public class CancelOrderUseCase
         foreach (var item in order.Items.Where(i => i.VariantId.HasValue))
         {
             var variant = await _variantRepository.GetEntityByIdAsync(item.VariantId!.Value);
-            variant?.RestoreStock(item.Quantity);
+            variant?.RestoreStock(item.Quantity, order.Id);
         }
 
         await _orderRepository.SaveChangesAsync();

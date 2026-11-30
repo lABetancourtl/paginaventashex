@@ -12,7 +12,8 @@ namespace PaginaVentasNet.Api.Modules.Orders.Application.UseCases;
 /// <summary>
 /// Caso de uso para crear un pedido desde el carrito del usuario.
 /// Valida cada variante (activa, con su producto y categorías visibles, y con stock suficiente),
-/// copia al pedido los datos de la compra, descuenta el stock de las variantes y vacía el carrito.
+/// copia al pedido los datos de la compra, descuenta el stock de las variantes (registrando
+/// un movimiento de venta ligado al pedido) y vacía el carrito.
 /// Todo se guarda en una sola transacción: si algo falla, no se escribe nada.
 /// </summary>
 public class CreateOrderUseCase
@@ -68,6 +69,7 @@ public class CreateOrderUseCase
             direccion.Barrio);
 
         decimal total = 0;
+        var sold = new List<(ProductVariant Variant, int Quantity)>();
 
         foreach (var item in cart.Items)
         {
@@ -104,15 +106,25 @@ public class CreateOrderUseCase
                 basePrice: product.Price,
                 discountPercent: product.DiscountPercent));
 
-            variant.ReduceStock(item.Quantity);
+            sold.Add((variant, item.Quantity));
             total += product.FinalPrice * item.Quantity;
         }
 
         order.SetTotal(total);
 
-        await _orderRepository.AddAsync(order);
-        await _cartRepository.ClearItemsAsync(cart.Id);
-        await _orderRepository.SaveChangesAsync();
+        await _orderRepository.ExecuteInTransactionAsync(async () =>
+        {
+            await _orderRepository.AddAsync(order);
+            await _cartRepository.ClearItemsAsync(cart.Id);
+
+            // Primero se guarda el pedido para tener su Id y ligarlo a los movimientos de venta
+            await _orderRepository.SaveChangesAsync();
+
+            foreach (var (variant, quantity) in sold)
+                variant.ReduceStock(quantity, order.Id);
+
+            await _orderRepository.SaveChangesAsync();
+        });
 
         return order.Id;
     }

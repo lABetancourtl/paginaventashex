@@ -138,8 +138,9 @@ public class HomeSectionItemController : ApiController
     }
 
     /// <summary>
-    /// Pone o reemplaza la imagen para celular (se entrega recortada a 4:5) del medio.
-    /// Solo si el banner tiene un único medio. multipart/form-data con el campo file.
+    /// Pone o reemplaza la imagen para celular (se entrega recortada a 4:5 o 9:16) del medio.
+    /// Solo si el banner tiene un único medio. multipart/form-data con los campos file y aspect
+    /// ("4:5" o "9:16"; si no llega, 4:5).
     /// </summary>
     [HttpPut("{itemId:int}/mobile")]
     [Consumes("multipart/form-data")]

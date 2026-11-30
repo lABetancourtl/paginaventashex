@@ -8,7 +8,8 @@ using PaginaVentasNet.Api.Modules.Catalog.Application.Variants.Ports;
 namespace PaginaVentasNet.Api.Modules.Catalog.Application.Variants.UseCases;
 
 /// <summary>
-/// Edita el SKU, el stock y los atributos de una variante. Reemplaza la variante completa:
+/// Edita el SKU y los atributos de una variante. El stock no se edita aquí: se maneja
+/// con movimientos de inventario (api/inventory). Reemplaza la variante completa:
 /// si no se envía sizeId o colorId, ese atributo queda en null. Los atributos solo se pueden
 /// cambiar si la variante es la única del producto.
 /// </summary>
@@ -73,7 +74,6 @@ public class UpdateProductVariantUseCase
         try
         {
             variant.ChangeSku(sku);
-            variant.SetStock(dto.Stock);
         }
         catch (ArgumentException ex)
         {

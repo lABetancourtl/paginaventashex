@@ -13,7 +13,4 @@ public class UpdateProductVariantDto
     [Required(ErrorMessage = "El SKU es obligatorio.")]
     [StringLength(50, ErrorMessage = "El SKU no puede superar 50 caracteres.")]
     public string Sku { get; set; } = string.Empty;
-
-    [Range(0, int.MaxValue, ErrorMessage = "El stock no puede ser negativo.")]
-    public int Stock { get; set; }
 }

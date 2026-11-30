@@ -6,7 +6,7 @@ namespace PaginaVentasNet.Api.Modules.Home.Domain;
 /// <summary>
 /// Un medio (imagen o video) de un banner. Puede enlazar a una categoría: al hacer clic,
 /// la tienda lleva al catálogo con esa categoría seleccionada.
-/// Si el banner tiene un solo medio, este puede llevar una imagen aparte para celular (formato 4:5).
+/// Si el banner tiene un solo medio, este puede llevar una imagen aparte para celular (formato 4:5 o 9:16).
 /// </summary>
 public class HomeSectionItem
 {
@@ -23,7 +23,7 @@ public class HomeSectionItem
     public int DisplayOrder { get; private set; }
 
     /// <summary>
-    /// Imagen 4:5 que se muestra en celular en lugar de Url. Es null si no tiene.
+    /// Imagen 4:5 o 9:16 que se muestra en celular en lugar de Url. Es null si no tiene.
     /// Solo se sirve a la tienda cuando el banner tiene un único medio.
     /// </summary>
     public string? MobileUrl { get; private set; }

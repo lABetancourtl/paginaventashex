@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using PaginaVentasNet.Api.Common.Responses;
 
 namespace PaginaVentasNet.Api.Common.Middleware;
@@ -27,6 +28,22 @@ public class GlobalExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
+        // Dos operaciones cambiaron el mismo registro a la vez (p. ej. el stock de una variante)
+        if (exception is DbUpdateConcurrencyException)
+        {
+            _logger.LogWarning(exception, "Conflicto de concurrencia: {Message}", exception.Message);
+
+            httpContext.Response.StatusCode = 409;
+            await httpContext.Response.WriteAsJsonAsync(
+                ApiResponse<object>.Fail(
+                    "CONCURRENCY_CONFLICT",
+                    "Los datos cambiaron mientras se procesaba la solicitud. Intenta de nuevo.",
+                    409),
+                cancellationToken);
+
+            return true;
+        }
+
         _logger.LogError(exception, "Excepción no controlada: {Message}", exception.Message);
 
         var response = ApiResponse<object>.Fail(
