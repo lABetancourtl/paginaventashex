@@ -6,8 +6,8 @@ namespace PaginaVentasNet.Api.Modules.Catalog.Application.Inventory.Ports;
 
 public interface IInventoryRepository
 {
-    Task<PagedResultDto<InventoryVariantDto>> SearchVariantsAsync(SearchInventoryDto dto);
-    Task<PagedResultDto<StockMovementResponseDto>> SearchMovementsAsync(SearchStockMovementsDto dto);
+    Task<PagedResultDto<InventoryVariantDto>> SearchVariantsAsync(SearchInventoryDto dto, CancellationToken cancellationToken = default);
+    Task<PagedResultDto<StockMovementResponseDto>> SearchMovementsAsync(SearchStockMovementsDto dto, CancellationToken cancellationToken = default);
     Task<List<ProductVariant>> GetVariantsByIdsAsync(IEnumerable<int> ids);
     Task<ProductVariant?> GetVariantByIdAsync(int id);
     Task SaveChangesAsync();

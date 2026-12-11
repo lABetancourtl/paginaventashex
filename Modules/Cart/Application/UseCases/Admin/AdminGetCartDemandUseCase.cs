@@ -18,11 +18,11 @@ public class AdminGetCartDemandUseCase
         _queries = queries;
     }
 
-    public Task<PagedResultDto<CartDemandItemDto>> ExecuteAsync(AdminSearchCartDemandDto dto)
+    public Task<PagedResultDto<CartDemandItemDto>> ExecuteAsync(AdminSearchCartDemandDto dto, CancellationToken cancellationToken = default)
     {
         if (dto.Page < 1)
             throw new AppException("INVALID_PAGE", "La página debe ser mayor o igual a 1.", 400);
 
-        return _queries.GetDemandAsync(dto);
+        return _queries.GetDemandAsync(dto, cancellationToken);
     }
 }

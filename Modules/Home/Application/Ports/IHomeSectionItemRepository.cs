@@ -11,7 +11,7 @@ public interface IHomeSectionItemRepository
     /// <summary>Entidades de la sección, en orden. Se usan para contar, reordenar y borrar.</summary>
     Task<List<HomeSectionItem>> GetBySectionIdAsync(int sectionId);
 
-    Task<List<HomeSectionItemResponseDto>> GetDtosBySectionIdAsync(int sectionId);
+    Task<List<HomeSectionItemResponseDto>> GetDtosBySectionIdAsync(int sectionId, CancellationToken cancellationToken = default);
     Task RemoveAsync(HomeSectionItem item);
     Task SaveChangesAsync();
 }

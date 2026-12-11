@@ -7,11 +7,11 @@ namespace PaginaVentasNet.Api.Modules.Orders.Application.Ports;
 public interface IOrderRepository
 {
     Task AddAsync(Order order);
-    Task<Order?> GetEntityByIdAsync(int id);
-    Task<OrderResponseDto?> GetByIdAsync(int id, int usuarioId);
-    Task<List<OrderResponseDto>> GetByUsuarioIdAsync(int usuarioId);
-    Task<List<OrderResponseDto>> GetAllAsync();
-    Task<List<OrderResponseDto>> GetByRefundStatusAsync(RefundStatus status);
+    Task<Order?> GetEntityByIdAsync(int id, CancellationToken cancellationToken = default);
+    Task<OrderResponseDto?> GetByIdAsync(int id, int usuarioId, CancellationToken cancellationToken = default);
+    Task<List<OrderResponseDto>> GetByUsuarioIdAsync(int usuarioId, CancellationToken cancellationToken = default);
+    Task<List<OrderResponseDto>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<List<OrderResponseDto>> GetByRefundStatusAsync(RefundStatus status, CancellationToken cancellationToken = default);
     Task SaveChangesAsync();
 
     /// <summary>

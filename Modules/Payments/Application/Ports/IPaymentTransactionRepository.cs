@@ -7,5 +7,5 @@ public interface IPaymentTransactionRepository
 {
     Task AddAsync(PaymentTransaction transaction);
     Task SaveChangesAsync();
-    Task<List<PaymentTransactionResponseDto>> GetAllAsync();
+    Task<List<PaymentTransactionResponseDto>> GetAllAsync(CancellationToken cancellationToken = default);
 }

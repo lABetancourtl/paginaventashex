@@ -10,10 +10,13 @@ public interface IProductRepository
 {
     Task AddAsync(Product product);
     Task SaveChangesAsync();
-    Task<ProductResponseDto?> GetByIdAsync(int id, bool onlyVisible = false);       
+    Task<ProductResponseDto?> GetByIdAsync(int id, bool onlyVisible = false, CancellationToken cancellationToken = default);       
     Task<bool> IsVisibleAsync(int productId);
     Task UpdateAsync(Product product);
-    Task<Product?> GetEntityByIdAsync(int id);
-    Task<PagedResultDto<ProductResponseDto>> SearchAsync(SearchProductsDto dto);
-    Task<PagedResultDto<ProductResponseDto>> AdminSearchAsync(AdminSearchProductsDto dto);
+    Task<Product?> GetEntityByIdAsync(int id, CancellationToken cancellationToken = default);
+    Task<PagedResultDto<ProductResponseDto>> SearchAsync(SearchProductsDto dto, CancellationToken cancellationToken = default);
+    Task<PagedResultDto<ProductResponseDto>> AdminSearchAsync(AdminSearchProductsDto dto, CancellationToken cancellationToken = default);
+
+    /// <summary>Ids de todos los productos visibles en la tienda (para el sitemap).</summary>
+    Task<List<int>> GetVisibleIdsAsync(CancellationToken cancellationToken = default);
 }

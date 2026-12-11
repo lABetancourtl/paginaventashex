@@ -14,11 +14,11 @@ public class SearchInventoryUseCase
         _inventory = inventory;
     }
 
-    public Task<PagedResultDto<InventoryVariantDto>> ExecuteAsync(SearchInventoryDto dto)
+    public Task<PagedResultDto<InventoryVariantDto>> ExecuteAsync(SearchInventoryDto dto, CancellationToken cancellationToken = default)
     {
         if (dto.Page < 1)
             dto.Page = 1;
 
-        return _inventory.SearchVariantsAsync(dto);
+        return _inventory.SearchVariantsAsync(dto, cancellationToken);
     }
 }

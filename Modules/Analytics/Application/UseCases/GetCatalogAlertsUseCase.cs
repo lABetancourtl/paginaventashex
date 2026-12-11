@@ -22,11 +22,11 @@ public class GetCatalogAlertsUseCase
         _catalog = catalog;
     }
 
-    public async Task<CatalogAlertsDto> ExecuteAsync(DateOnly? from, DateOnly? to)
+    public async Task<CatalogAlertsDto> ExecuteAsync(DateOnly? from, DateOnly? to, CancellationToken cancellationToken = default)
     {
         var range = AnalyticsRange.Create(from, to);
-        var views = ProductViewCounter.Count(await _provider.GetPathViewsAsync(range.StartUtc, range.EndUtc));
-        var products = await _catalog.GetVisibleProductsAsync();
+        var views = ProductViewCounter.Count(await _provider.GetPathViewsAsync(range.StartUtc, range.EndUtc, cancellationToken));
+        var products = await _catalog.GetVisibleProductsAsync(cancellationToken);
 
         CatalogAlertProductDto ToDto(CatalogProduct p) => new()
         {

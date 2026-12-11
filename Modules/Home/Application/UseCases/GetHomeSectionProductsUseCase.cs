@@ -21,9 +21,9 @@ public class GetHomeSectionProductsUseCase
         _products = products;
     }
 
-    public async Task<List<HomeSectionProductResponseDto>> ExecuteAsync(int sectionId)
+    public async Task<List<HomeSectionProductResponseDto>> ExecuteAsync(int sectionId, CancellationToken cancellationToken = default)
     {
-        var section = await _sections.GetEntityByIdAsync(sectionId);
+        var section = await _sections.GetEntityByIdAsync(sectionId, cancellationToken);
 
         if (section is null)
             throw new AppException("HOME_SECTION_NOT_FOUND",
@@ -33,6 +33,6 @@ public class GetHomeSectionProductsUseCase
             throw new AppException("HOME_SECTION_INVALID_TYPE",
                 "Solo los estantes de productos tienen productos.", 400);
 
-        return await _products.GetDtosBySectionIdAsync(sectionId);
+        return await _products.GetDtosBySectionIdAsync(sectionId, cancellationToken);
     }
 }

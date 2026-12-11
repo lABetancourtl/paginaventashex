@@ -4,7 +4,6 @@ using PaginaVentasNet.Api.Common.Responses;
 using PaginaVentasNet.Api.Controllers;
 using PaginaVentasNet.Api.Modules.Catalog.Application.Products.Dtos;
 using PaginaVentasNet.Api.Modules.Catalog.Application.Products.UseCases;
-using PaginaVentasNet.Api.Common.Exceptions;
 
 namespace PaginaVentasNet.Api.Modules.Catalog.Presentation;
 
@@ -143,9 +142,9 @@ public class ProductController : ApiController
     [HttpGet("admin")]
     [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ApiResponse<PagedResultDto<ProductResponseDto>>>> AdminSearch(
-        [FromQuery] AdminSearchProductsDto dto)
+        [FromQuery] AdminSearchProductsDto dto, CancellationToken cancellationToken)
     {
-        var result = await _adminSearchProductsUseCase.ExecuteAsync(dto);
+        var result = await _adminSearchProductsUseCase.ExecuteAsync(dto, cancellationToken);
         return Success(result);
     }
 
@@ -158,17 +157,10 @@ public class ProductController : ApiController
     /// <returns>Lista paginada de productos con total de resultados y páginas.</returns>
     [HttpGet("search")]
     public async Task<ActionResult<ApiResponse<PagedResultDto<ProductResponseDto>>>> Search(
-        [FromQuery] SearchProductsDto dto)
+        [FromQuery] SearchProductsDto dto, CancellationToken cancellationToken)
     {
-        try
-        {
-            var result = await _searchProductsUseCase.ExecuteAsync(dto);
-            return Success(result);
-        }
-        catch (AppException ex)
-        {
-            return Failure<PagedResultDto<ProductResponseDto>>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var result = await _searchProductsUseCase.ExecuteAsync(dto, cancellationToken);
+        return Success(result);
     }
 
     /// <summary>
@@ -180,15 +172,8 @@ public class ProductController : ApiController
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ApiResponse<ProductResponseDto>>> GetById(int id)
     {
-        try
-        {
-            var product = await _getProductByIdUseCase.ExecuteAsync(id, onlyVisible: true);
-            return Success(product);
-        }
-        catch (AppException ex)
-        {
-            return Failure<ProductResponseDto>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var product = await _getProductByIdUseCase.ExecuteAsync(id, onlyVisible: true);
+        return Success(product);
     }
 
     /// <summary>
@@ -200,15 +185,8 @@ public class ProductController : ApiController
     [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ApiResponse<ProductResponseDto>>> AdminGetById(int id)
     {
-        try
-        {
-            var product = await _getProductByIdUseCase.ExecuteAsync(id, onlyVisible: false);
-            return Success(product);
-        }
-        catch (AppException ex)
-        {
-            return Failure<ProductResponseDto>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var product = await _getProductByIdUseCase.ExecuteAsync(id, onlyVisible: false);
+        return Success(product);
     }
 
     /// <summary>

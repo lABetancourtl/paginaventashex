@@ -25,7 +25,7 @@ public class ColorRepository : IColorRepository
         return await _context.Colors.FindAsync(id);
     }
 
-    public async Task<List<ColorResponseDto>> GetAllAsync(bool includeInactive)
+    public async Task<List<ColorResponseDto>> GetAllAsync(bool includeInactive, CancellationToken cancellationToken = default)
     {
         var query = _context.Colors.AsQueryable();
 
@@ -41,7 +41,7 @@ public class ColorRepository : IColorRepository
                 HexCode = c.HexCode,
                 IsActive = c.IsActive
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<bool> ExistsByNameAsync(string name, int? excludeId = null)

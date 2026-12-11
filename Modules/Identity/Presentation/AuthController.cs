@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using PaginaVentasNet.Api.Common.Exceptions;
 using PaginaVentasNet.Api.Common.Responses;
 using PaginaVentasNet.Api.Controllers;
 using PaginaVentasNet.Api.Modules.Identity.Application.Auth.Dtos;
@@ -24,14 +23,7 @@ public class AuthController : ApiController
     [EnableRateLimiting("auth")]
     public async Task<ActionResult<ApiResponse<AuthResponseDto>>> Login(LoginDto dto)
     {
-        try
-        {
-            var response = await _loginUseCase.ExecuteAsync(dto);
-            return Success(response);
-        }
-        catch (AppException ex)
-        {
-            return Failure<AuthResponseDto>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var response = await _loginUseCase.ExecuteAsync(dto);
+        return Success(response);
     }
 }

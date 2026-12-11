@@ -19,9 +19,9 @@ public class GetProductByIdUseCase
         _repository = repository;
     }
 
-    public async Task<ProductResponseDto> ExecuteAsync(int id, bool onlyVisible)
+    public async Task<ProductResponseDto> ExecuteAsync(int id, bool onlyVisible, CancellationToken cancellationToken = default)
     {
-        var product = await _repository.GetByIdAsync(id, onlyVisible);
+        var product = await _repository.GetByIdAsync(id, onlyVisible, cancellationToken);
 
         if (product is null)
             throw new AppException("PRODUCT_NOT_FOUND",

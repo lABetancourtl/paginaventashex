@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PaginaVentasNet.Api.Common.Responses;
@@ -72,20 +71,10 @@ public class PaymentController : ApiController
     /// </summary>
     [HttpGet("transactions")]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<ApiResponse<List<PaymentTransactionResponseDto>>>> GetTransactions()
+    public async Task<ActionResult<ApiResponse<List<PaymentTransactionResponseDto>>>> GetTransactions(CancellationToken cancellationToken)
     {
-        var transactions = await _getTransactionsUseCase.ExecuteAsync();
+        var transactions = await _getTransactionsUseCase.ExecuteAsync(cancellationToken);
         return Success(transactions);
     }
 
-    private int GetUsuarioId()
-    {
-        var claim = User.FindFirst(ClaimTypes.NameIdentifier)
-                    ?? User.FindFirst("sub");
-
-        if (claim is null)
-            throw new InvalidOperationException("No se pudo obtener el Id del usuario del token.");
-
-        return int.Parse(claim.Value);
-    }
 }

@@ -4,5 +4,5 @@ namespace PaginaVentasNet.Api.Modules.Geography.Application.Municipios.Ports;
 
 public interface IMunicipioRepository
 {
-    Task<List<MunicipioDto>> GetByDepartamentoAsync(int departamentoCodigo);
+    Task<List<MunicipioDto>> GetByDepartamentoAsync(int departamentoCodigo, CancellationToken cancellationToken = default);
 }

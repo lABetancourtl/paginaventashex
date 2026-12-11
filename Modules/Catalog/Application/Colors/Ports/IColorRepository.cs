@@ -7,7 +7,7 @@ public interface IColorRepository
 {
     Task AddAsync(Color color);
     Task<Color?> GetEntityByIdAsync(int id);
-    Task<List<ColorResponseDto>> GetAllAsync(bool includeInactive);
+    Task<List<ColorResponseDto>> GetAllAsync(bool includeInactive, CancellationToken cancellationToken = default);
     Task<bool> ExistsByNameAsync(string name, int? excludeId = null);
     Task SaveChangesAsync();
 }

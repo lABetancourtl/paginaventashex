@@ -26,9 +26,9 @@ public class HomePageController : ApiController
     /// y cada estante sus productos visibles. Una sección sin nada que mostrar no sale.
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<HomePageResponseDto>>> Get()
+    public async Task<ActionResult<ApiResponse<HomePageResponseDto>>> Get(CancellationToken cancellationToken)
     {
-        var page = await _getHomePageUseCase.ExecuteAsync();
+        var page = await _getHomePageUseCase.ExecuteAsync(cancellationToken);
         return Success(page);
     }
 }

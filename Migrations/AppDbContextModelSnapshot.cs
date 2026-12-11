@@ -382,6 +382,262 @@ namespace PaginaVentasNet.Api.Migrations
                     b.ToTable("StockMovements");
                 });
 
+            modelBuilder.Entity("PaginaVentasNet.Api.Modules.Content.Domain.ContentPage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("Group", "SortOrder");
+
+                    b.ToTable("ContentPages");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Body = "Pronto publicaremos esta información.",
+                            Group = "About",
+                            IsPublished = true,
+                            IsSystem = false,
+                            Slug = "sobre-nosotros",
+                            SortOrder = 1,
+                            Title = "Sobre nosotros",
+                            UpdatedAtUtc = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Body = "Pronto publicaremos esta información.",
+                            Group = "About",
+                            IsPublished = true,
+                            IsSystem = false,
+                            Slug = "nuestra-historia",
+                            SortOrder = 2,
+                            Title = "Nuestra historia",
+                            UpdatedAtUtc = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Body = "Pronto publicaremos esta información.",
+                            Group = "About",
+                            IsPublished = true,
+                            IsSystem = false,
+                            Slug = "trabaja-con-nosotros",
+                            SortOrder = 3,
+                            Title = "Trabaja con nosotros",
+                            UpdatedAtUtc = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Body = "## Cambios\nTienes **30 días calendario** desde que recibes tu pedido para solicitar un cambio de talla o de prenda.\n\n## Garantías\nTienes **60 días calendario** desde que recibes tu pedido para solicitar la garantía por defectos de fabricación.\n\n## Devolución de dinero\nTienes **5 días hábiles** desde que recibes tu pedido para solicitar la devolución del dinero.\n\n> Por higiene, los bodys y las medias no tienen cambio ni devolución, pero sí garantía.",
+                            Group = "Help",
+                            IsPublished = true,
+                            IsSystem = false,
+                            Slug = "cambios-y-devoluciones",
+                            SortOrder = 1,
+                            Title = "Cambios y devoluciones",
+                            UpdatedAtUtc = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Body = "Pronto publicaremos esta información.",
+                            Group = "Help",
+                            IsPublished = true,
+                            IsSystem = false,
+                            Slug = "terminos-y-condiciones",
+                            SortOrder = 2,
+                            Title = "Términos y condiciones",
+                            UpdatedAtUtc = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Body = "- Envío gratis en compras desde **$150.000** a todo el país.\n- En compras menores, el valor del envío depende de tu ubicación y se calcula al finalizar la compra.\n- Los pedidos se despachan en un máximo de **2 días hábiles**.\n- Recibirás un correo con el número de guía para hacer seguimiento a tu pedido.",
+                            Group = "Help",
+                            IsPublished = true,
+                            IsSystem = false,
+                            Slug = "politica-de-envios",
+                            SortOrder = 3,
+                            Title = "Política de envíos",
+                            UpdatedAtUtc = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Body = "Pronto publicaremos esta información.",
+                            Group = "Help",
+                            IsPublished = true,
+                            IsSystem = false,
+                            Slug = "preguntas-frecuentes",
+                            SortOrder = 4,
+                            Title = "Preguntas frecuentes",
+                            UpdatedAtUtc = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Body = "Pronto publicaremos esta información.",
+                            Group = "Legal",
+                            IsPublished = true,
+                            IsSystem = false,
+                            Slug = "politica-de-privacidad",
+                            SortOrder = 1,
+                            Title = "Política de privacidad",
+                            UpdatedAtUtc = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Body = "Pronto publicaremos esta información.",
+                            Group = "Legal",
+                            IsPublished = true,
+                            IsSystem = false,
+                            Slug = "tratamiento-de-datos",
+                            SortOrder = 2,
+                            Title = "Tratamiento de datos",
+                            UpdatedAtUtc = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Body = "- Envío gratis en compras desde **$150.000** a todo el país.\n- En compras menores, el valor del envío depende de tu ubicación y se calcula en el checkout.\n- Los pedidos se despachan en un máximo de 2 días hábiles.\n- Recibirás un correo con el número de guía para hacer seguimiento a tu pedido.",
+                            Group = "Product",
+                            IsPublished = true,
+                            IsSystem = true,
+                            Slug = "producto-envios",
+                            SortOrder = 1,
+                            Title = "Envíos",
+                            UpdatedAtUtc = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Body = "**Cambios:** tienes 30 días calendario desde que recibes tu pedido para solicitar un cambio de talla o de prenda.\n\n**Garantías:** tienes 60 días calendario desde que recibes tu pedido para solicitar la garantía por defectos de fabricación.\n\n**Devolución de dinero:** tienes 5 días hábiles desde que recibes tu pedido para solicitar la devolución del dinero.\n\n**Importante:** por higiene, los bodys y las medias no tienen cambio ni devolución, pero sí garantía.",
+                            Group = "Product",
+                            IsPublished = true,
+                            IsSystem = true,
+                            Slug = "producto-devoluciones",
+                            SortOrder = 2,
+                            Title = "Devoluciones y garantías",
+                            UpdatedAtUtc = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
+            modelBuilder.Entity("PaginaVentasNet.Api.Modules.Content.Domain.StoreSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("CompanyName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("FacebookUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("InstagramUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Nit")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("SpotifyUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("TikTokUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WhatsappNumber")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("YouTubeUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StoreSettings", t =>
+                        {
+                            t.HasCheckConstraint("CK_StoreSettings_FilaUnica", "\"Id\" = 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Address = "Armenia, Quindío, Colombia",
+                            CompanyName = "Tisoro S.A.S.",
+                            Email = "contacto@tisoro.com",
+                            FacebookUrl = "https://www.facebook.com/",
+                            InstagramUrl = "https://www.instagram.com/",
+                            Nit = "000.000.000-0",
+                            SpotifyUrl = "https://open.spotify.com/",
+                            TikTokUrl = "https://www.tiktok.com/",
+                            UpdatedAtUtc = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            WhatsappNumber = "573000000000",
+                            YouTubeUrl = "https://www.youtube.com/"
+                        });
+                });
+
             modelBuilder.Entity("PaginaVentasNet.Api.Modules.Geography.Domain.Departamento", b =>
                 {
                     b.Property<int>("Codigo")
@@ -883,6 +1139,27 @@ namespace PaginaVentasNet.Api.Migrations
                     b.HasIndex("WompiTransactionId");
 
                     b.ToTable("PaymentTransactions");
+                });
+
+            modelBuilder.Entity("PaginaVentasNet.Api.Modules.Shipping.Domain.ShippingSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("FreeShippingThreshold")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ShippingSettings", t =>
+                        {
+                            t.HasCheckConstraint("CK_ShippingSettings_EnvioGratisNoNegativo", "\"FreeShippingThreshold\" IS NULL OR \"FreeShippingThreshold\" >= 0");
+
+                            t.HasCheckConstraint("CK_ShippingSettings_FilaUnica", "\"Id\" = 1");
+                        });
                 });
 
             modelBuilder.Entity("PaginaVentasNet.Api.Modules.Cart.Domain.CartItem", b =>

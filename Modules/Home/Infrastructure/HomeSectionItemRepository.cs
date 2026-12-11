@@ -34,7 +34,7 @@ public class HomeSectionItemRepository : IHomeSectionItemRepository
             .ToListAsync();
     }
 
-    public async Task<List<HomeSectionItemResponseDto>> GetDtosBySectionIdAsync(int sectionId)
+    public async Task<List<HomeSectionItemResponseDto>> GetDtosBySectionIdAsync(int sectionId, CancellationToken cancellationToken = default)
     {
         return await _context.HomeSectionItems
             .Where(i => i.SectionId == sectionId)
@@ -52,7 +52,7 @@ public class HomeSectionItemRepository : IHomeSectionItemRepository
                 DisplayOrder = i.DisplayOrder,
                 MobileUrl = i.MobileUrl
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     public Task RemoveAsync(HomeSectionItem item)

@@ -15,9 +15,9 @@ public class GetProfileUseCase
         _repository = repository;
     }
 
-    public async Task<ProfileResponseDto> ExecuteAsync(int usuarioId)
+    public async Task<ProfileResponseDto> ExecuteAsync(int usuarioId, CancellationToken cancellationToken = default)
     {
-        var usuario = await _repository.GetByIdAsync(usuarioId);
+        var usuario = await _repository.GetByIdAsync(usuarioId, cancellationToken);
 
         if (usuario is null)
             throw new InvalidOperationException("Usuario no encontrado.");

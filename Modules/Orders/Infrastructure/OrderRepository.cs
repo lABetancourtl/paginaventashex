@@ -57,41 +57,41 @@ public class OrderRepository : IOrderRepository
         await _context.Orders.AddAsync(order);
     }
 
-    public async Task<Order?> GetEntityByIdAsync(int id)
+    public async Task<Order?> GetEntityByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _context.Orders
             .Include(o => o.Items)
-            .FirstOrDefaultAsync(o => o.Id == id);
+            .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
     }
 
-    public async Task<OrderResponseDto?> GetByIdAsync(int id, int usuarioId)
+    public async Task<OrderResponseDto?> GetByIdAsync(int id, int usuarioId, CancellationToken cancellationToken = default)
     {
         return await _context.Orders
             .Where(o => o.Id == id && o.UsuarioId == usuarioId)
             .Select(ToResponseDto)
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<List<OrderResponseDto>> GetByUsuarioIdAsync(int usuarioId)
+    public async Task<List<OrderResponseDto>> GetByUsuarioIdAsync(int usuarioId, CancellationToken cancellationToken = default)
     {
         return await _context.Orders
             .Where(o => o.UsuarioId == usuarioId)
             .OrderByDescending(o => o.CreatedAtUtc)
             .Select(ToResponseDto)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<List<OrderResponseDto>> GetAllAsync()
+    public async Task<List<OrderResponseDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Orders
             .Where(o => o.Status == OrderStatus.Confirmado ||
                         o.Status == OrderStatus.Enviado)
             .OrderByDescending(o => o.CreatedAtUtc)
             .Select(ToResponseDto)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<List<OrderResponseDto>> GetByRefundStatusAsync(RefundStatus status)
+    public async Task<List<OrderResponseDto>> GetByRefundStatusAsync(RefundStatus status, CancellationToken cancellationToken = default)
     {
         var query = _context.Orders.Where(o => o.RefundStatus == status);
 
@@ -102,7 +102,7 @@ public class OrderRepository : IOrderRepository
 
         return await query
             .Select(ToResponseDto)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     public async Task SaveChangesAsync()

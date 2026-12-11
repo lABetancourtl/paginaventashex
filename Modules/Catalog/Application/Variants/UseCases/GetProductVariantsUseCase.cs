@@ -21,14 +21,14 @@ public class GetProductVariantsUseCase
         _variants = variants;
     }
 
-    public async Task<List<ProductVariantResponseDto>> ExecuteAsync(int productId)
+    public async Task<List<ProductVariantResponseDto>> ExecuteAsync(int productId, CancellationToken cancellationToken = default)
     {
-        var product = await _products.GetEntityByIdAsync(productId);
+        var product = await _products.GetEntityByIdAsync(productId, cancellationToken);
 
         if (product is null)
             throw new AppException("PRODUCT_NOT_FOUND",
                 $"No se encontró el producto con Id {productId}.", 404);
 
-        return await _variants.GetAllDtosByProductIdAsync(productId);
+        return await _variants.GetAllDtosByProductIdAsync(productId, cancellationToken);
     }
 }

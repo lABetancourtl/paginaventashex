@@ -20,14 +20,14 @@ public class GetProductMediaUseCase
         _mediaRepository = mediaRepository;
     }
 
-    public async Task<List<ProductMediaResponseDto>> ExecuteAsync(int productId)
+    public async Task<List<ProductMediaResponseDto>> ExecuteAsync(int productId, CancellationToken cancellationToken = default)
     {
-        var product = await _productRepository.GetEntityByIdAsync(productId);
+        var product = await _productRepository.GetEntityByIdAsync(productId, cancellationToken);
 
         if (product is null)
             throw new InvalidOperationException(
                 $"No existe un producto con Id '{productId}'.");
 
-        return await _mediaRepository.GetAllByProductIdAsync(productId);
+        return await _mediaRepository.GetAllByProductIdAsync(productId, cancellationToken);
     }
 }

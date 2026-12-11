@@ -10,7 +10,7 @@ public interface IProductMediaRepository
 {
     Task AddAsync(Domain.ProductMedia media);
     Task<List<ProductMedia>> GetByProductIdAsync(int productId);
-    Task<List<ProductMediaResponseDto>> GetAllByProductIdAsync(int productId);
+    Task<List<ProductMediaResponseDto>> GetAllByProductIdAsync(int productId, CancellationToken cancellationToken = default);
     Task<ProductMedia?> GetByIdAsync(int id);
     Task RemoveAsync(ProductMedia media);
     Task<int> CountImagesByProductIdAsync(int productId);

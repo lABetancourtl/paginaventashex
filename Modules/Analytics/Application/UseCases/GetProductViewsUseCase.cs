@@ -19,14 +19,14 @@ public class GetProductViewsUseCase
         _catalog = catalog;
     }
 
-    public async Task<List<ProductViewsDto>> ExecuteAsync(DateOnly? from, DateOnly? to, int limit)
+    public async Task<List<ProductViewsDto>> ExecuteAsync(DateOnly? from, DateOnly? to, int limit, CancellationToken cancellationToken = default)
     {
         if (limit < 1 || limit > MaxLimit)
             throw new AppException("ANALYTICS_INVALID_LIMIT",
                 $"El límite debe estar entre 1 y {MaxLimit}.", 400);
 
         var range = AnalyticsRange.Create(from, to);
-        var paths = await _provider.GetPathViewsAsync(range.StartUtc, range.EndUtc);
+        var paths = await _provider.GetPathViewsAsync(range.StartUtc, range.EndUtc, cancellationToken);
 
         var top = ProductViewCounter.Count(paths)
             .OrderByDescending(kv => kv.Value)
@@ -34,7 +34,7 @@ public class GetProductViewsUseCase
             .Take(limit)
             .ToList();
 
-        var products = (await _catalog.GetProductsAsync(top.Select(kv => kv.Key)))
+        var products = (await _catalog.GetProductsAsync(top.Select(kv => kv.Key), cancellationToken))
             .ToDictionary(p => p.Id);
 
         return top.Select(kv =>

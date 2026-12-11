@@ -15,8 +15,8 @@ public class GetColorsUseCase
         _repository = repository;
     }
 
-    public async Task<List<ColorResponseDto>> ExecuteAsync(bool includeInactive)
+    public async Task<List<ColorResponseDto>> ExecuteAsync(bool includeInactive, CancellationToken cancellationToken = default)
     {
-        return await _repository.GetAllAsync(includeInactive);
+        return await _repository.GetAllAsync(includeInactive, cancellationToken);
     }
 }

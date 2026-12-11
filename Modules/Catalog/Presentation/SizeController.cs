@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PaginaVentasNet.Api.Common.Exceptions;
 using PaginaVentasNet.Api.Common.Responses;
 using PaginaVentasNet.Api.Controllers;
 using PaginaVentasNet.Api.Modules.Catalog.Application.Sizes.Dtos;
@@ -44,9 +43,9 @@ public class SizeController : ApiController
     [HttpGet]
     public async Task<ActionResult<ApiResponse<List<SizeResponseDto>>>> GetAll(
         [FromQuery] SizeGroup? sizeGroup,
-        [FromQuery] bool includeInactive = false)
+        [FromQuery] bool includeInactive = false, CancellationToken cancellationToken = default)
     {
-        var sizes = await _getSizesUseCase.ExecuteAsync(sizeGroup, includeInactive);
+        var sizes = await _getSizesUseCase.ExecuteAsync(sizeGroup, includeInactive, cancellationToken);
         return Success(sizes);
     }
 
@@ -56,15 +55,8 @@ public class SizeController : ApiController
     [HttpPost]
     public async Task<ActionResult<ApiResponse<int>>> Create(CreateSizeDto dto)
     {
-        try
-        {
-            var id = await _createSizeUseCase.ExecuteAsync(dto);
-            return Success(id, 201);
-        }
-        catch (AppException ex)
-        {
-            return Failure<int>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var id = await _createSizeUseCase.ExecuteAsync(dto);
+        return Success(id, 201);
     }
 
     /// <summary>
@@ -73,15 +65,8 @@ public class SizeController : ApiController
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ApiResponse<bool>>> Update(int id, UpdateSizeDto dto)
     {
-        try
-        {
-            await _updateSizeUseCase.ExecuteAsync(id, dto);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _updateSizeUseCase.ExecuteAsync(id, dto);
+        return Success(true);
     }
 
     /// <summary>
@@ -90,15 +75,8 @@ public class SizeController : ApiController
     [HttpPatch("{id:int}/activate")]
     public async Task<ActionResult<ApiResponse<bool>>> Activate(int id)
     {
-        try
-        {
-            await _changeSizeStatusUseCase.ActivateAsync(id);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _changeSizeStatusUseCase.ActivateAsync(id);
+        return Success(true);
     }
 
     /// <summary>
@@ -107,15 +85,8 @@ public class SizeController : ApiController
     [HttpPatch("{id:int}/deactivate")]
     public async Task<ActionResult<ApiResponse<bool>>> Deactivate(int id)
     {
-        try
-        {
-            await _changeSizeStatusUseCase.DeactivateAsync(id);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _changeSizeStatusUseCase.DeactivateAsync(id);
+        return Success(true);
     }
 
     /// <summary>
@@ -124,14 +95,7 @@ public class SizeController : ApiController
     [HttpPatch("{id:int}/reorder")]
     public async Task<ActionResult<ApiResponse<bool>>> Reorder(int id, ReorderSizeDto dto)
     {
-        try
-        {
-            await _reorderSizeUseCase.ExecuteAsync(id, dto);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _reorderSizeUseCase.ExecuteAsync(id, dto);
+        return Success(true);
     }
 }

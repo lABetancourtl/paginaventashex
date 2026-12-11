@@ -16,11 +16,11 @@ public class AdminSearchProductsUseCase
         _repository = repository;
     }
 
-    public async Task<PagedResultDto<ProductResponseDto>> ExecuteAsync(AdminSearchProductsDto dto)
+    public async Task<PagedResultDto<ProductResponseDto>> ExecuteAsync(AdminSearchProductsDto dto, CancellationToken cancellationToken = default)
     {
         if (dto.Page < 1)
             dto.Page = 1;
 
-        return await _repository.AdminSearchAsync(dto);
+        return await _repository.AdminSearchAsync(dto, cancellationToken);
     }
 }

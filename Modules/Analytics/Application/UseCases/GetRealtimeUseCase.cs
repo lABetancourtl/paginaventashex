@@ -13,8 +13,8 @@ public class GetRealtimeUseCase
         _provider = provider;
     }
 
-    public async Task<RealtimeDto> ExecuteAsync()
+    public async Task<RealtimeDto> ExecuteAsync(CancellationToken cancellationToken = default)
     {
-        return new RealtimeDto { ActiveVisitors = await _provider.GetActiveVisitorsAsync() };
+        return new RealtimeDto { ActiveVisitors = await _provider.GetActiveVisitorsAsync(cancellationToken) };
     }
 }

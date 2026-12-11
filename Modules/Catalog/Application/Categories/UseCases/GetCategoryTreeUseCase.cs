@@ -19,8 +19,8 @@ public class GetCategoryTreeUseCase
     /// Con includeInactive = false (tienda pública) retorna solo las categorías activas.
     /// Con includeInactive = true (panel admin) retorna todas, activas o no.
     /// </summary>
-    public async Task<List<CategoryTreeDto>> ExecuteAsync(bool includeInactive = false)
+    public async Task<List<CategoryTreeDto>> ExecuteAsync(bool includeInactive = false, CancellationToken cancellationToken = default)
     {
-        return await _repository.GetTreeAsync(includeInactive);
+        return await _repository.GetTreeAsync(includeInactive, cancellationToken);
     }
 }

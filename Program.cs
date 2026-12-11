@@ -1,3 +1,9 @@
+using PaginaVentasNet.Api.Modules.Content.Application.Ports;
+using PaginaVentasNet.Api.Modules.Content.Application.UseCases;
+using PaginaVentasNet.Api.Modules.Shipping.Application.Ports;
+using PaginaVentasNet.Api.Modules.Shipping.Application.UseCases;
+using PaginaVentasNet.Api.Modules.Shipping.Infrastructure;
+using PaginaVentasNet.Api.Modules.Content.Infrastructure;
 using System.Text;
 using DotNetEnv;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -65,6 +71,10 @@ using PaginaVentasNet.Api.Modules.Home.Application.UseCases;
 using PaginaVentasNet.Api.Modules.Analytics.Application.Ports;
 using PaginaVentasNet.Api.Modules.Analytics.Application.UseCases;
 using PaginaVentasNet.Api.Modules.Analytics.Infrastructure;
+using PaginaVentasNet.Api.Modules.Seo.Application;
+using PaginaVentasNet.Api.Modules.Seo.Application.Ports;
+using PaginaVentasNet.Api.Modules.Seo.Application.UseCases;
+using PaginaVentasNet.Api.Modules.Seo.Infrastructure;
 
 Env.Load(".env");
 
@@ -76,7 +86,11 @@ var connectionString = $"Host={Environment.GetEnvironmentVariable("DB_HOST")};" 
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+    {
+        // Las AppException de los casos de uso se convierten en la respuesta de error estándar
+        options.Filters.Add<AppExceptionFilter>();
+    })
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(
@@ -100,8 +114,6 @@ builder.Services.AddControllers()
             return new BadRequestObjectResult(response);
         };
     });
-
-builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
@@ -175,6 +187,24 @@ builder.Services.AddScoped<IHomeSectionProductRepository, HomeSectionProductRepo
 builder.Services.AddScoped<GetHomeSectionProductsUseCase>();
 builder.Services.AddScoped<SetHomeSectionProductsUseCase>();
 builder.Services.AddScoped<GetHomePageUseCase>();
+
+// Content (configuración de la tienda y textos editables)
+builder.Services.AddScoped<IStoreSettingsRepository, StoreSettingsRepository>();
+builder.Services.AddScoped<IContentPageRepository, ContentPageRepository>();
+builder.Services.AddScoped<GetStoreSettingsUseCase>();
+builder.Services.AddScoped<UpdateStoreSettingsUseCase>();
+builder.Services.AddScoped<GetPublicContentUseCase>();
+builder.Services.AddScoped<GetAdminContentPagesUseCase>();
+builder.Services.AddScoped<CreateContentPageUseCase>();
+builder.Services.AddScoped<UpdateContentPageUseCase>();
+builder.Services.AddScoped<MoveContentPageUseCase>();
+builder.Services.AddScoped<DeleteContentPageUseCase>();
+
+// Shipping (reglas de envío: envío gratis)
+builder.Services.AddScoped<IShippingSettingsRepository, ShippingSettingsRepository>();
+builder.Services.AddScoped<GetShippingSettingsUseCase>();
+builder.Services.AddScoped<UpdateShippingSettingsUseCase>();
+
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<CreateProductUseCase>();
 builder.Services.AddScoped<UpdateProductUseCase>();
@@ -339,6 +369,16 @@ builder.Services.AddRateLimiter(options =>
             """, token);
     };
 });
+
+// SEO (HTML de la tienda con etiquetas, sitemap y robots). AddMemoryCache no duplica si ya está registrado
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton(SeoOptions.FromEnvironment());
+builder.Services.AddSingleton<IHtmlShellProvider, FileHtmlShellProvider>();
+builder.Services.AddScoped<GetHomeSeoPageUseCase>();
+builder.Services.AddScoped<GetProductSeoPageUseCase>();
+builder.Services.AddScoped<GetCategorySeoPageUseCase>();
+builder.Services.AddScoped<GetSitemapUseCase>();
+builder.Services.AddScoped<GetRobotsTxtUseCase>();
 
 var app = builder.Build();
 

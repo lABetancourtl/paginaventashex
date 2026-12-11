@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PaginaVentasNet.Api.Common.Exceptions;
 using PaginaVentasNet.Api.Common.Responses;
 using PaginaVentasNet.Api.Controllers;
 using PaginaVentasNet.Api.Modules.Home.Application.Dtos;
@@ -48,17 +47,10 @@ public class HomeSectionItemController : ApiController
     /// Lista los medios de un banner, en orden.
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<List<HomeSectionItemResponseDto>>>> GetAll(int sectionId)
+    public async Task<ActionResult<ApiResponse<List<HomeSectionItemResponseDto>>>> GetAll(int sectionId, CancellationToken cancellationToken)
     {
-        try
-        {
-            var items = await _getItemsUseCase.ExecuteAsync(sectionId);
-            return Success(items);
-        }
-        catch (AppException ex)
-        {
-            return Failure<List<HomeSectionItemResponseDto>>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var items = await _getItemsUseCase.ExecuteAsync(sectionId, cancellationToken);
+        return Success(items);
     }
 
     /// <summary>
@@ -73,15 +65,8 @@ public class HomeSectionItemController : ApiController
         int sectionId,
         [FromForm] AddHomeSectionItemDto dto)
     {
-        try
-        {
-            var item = await _addItemUseCase.ExecuteAsync(sectionId, dto);
-            return Success(item, 201);
-        }
-        catch (AppException ex)
-        {
-            return Failure<HomeSectionItemResponseDto>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var item = await _addItemUseCase.ExecuteAsync(sectionId, dto);
+        return Success(item, 201);
     }
 
     /// <summary>
@@ -91,15 +76,8 @@ public class HomeSectionItemController : ApiController
     public async Task<ActionResult<ApiResponse<bool>>> Update(
         int sectionId, int itemId, UpdateHomeSectionItemDto dto)
     {
-        try
-        {
-            await _updateItemUseCase.ExecuteAsync(sectionId, itemId, dto);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _updateItemUseCase.ExecuteAsync(sectionId, itemId, dto);
+        return Success(true);
     }
 
     /// <summary>
@@ -109,15 +87,8 @@ public class HomeSectionItemController : ApiController
     public async Task<ActionResult<ApiResponse<bool>>> Reorder(
         int sectionId, int itemId, ReorderHomeSectionItemDto dto)
     {
-        try
-        {
-            await _reorderItemUseCase.ExecuteAsync(sectionId, itemId, dto);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _reorderItemUseCase.ExecuteAsync(sectionId, itemId, dto);
+        return Success(true);
     }
 
     /// <summary>
@@ -126,15 +97,8 @@ public class HomeSectionItemController : ApiController
     [HttpDelete("{itemId:int}")]
     public async Task<ActionResult<ApiResponse<bool>>> Delete(int sectionId, int itemId)
     {
-        try
-        {
-            await _deleteItemUseCase.ExecuteAsync(sectionId, itemId);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _deleteItemUseCase.ExecuteAsync(sectionId, itemId);
+        return Success(true);
     }
 
     /// <summary>
@@ -148,15 +112,8 @@ public class HomeSectionItemController : ApiController
     public async Task<ActionResult<ApiResponse<HomeSectionItemResponseDto>>> SetMobile(
         int sectionId, int itemId, [FromForm] SetHomeSectionItemMobileDto dto)
     {
-        try
-        {
-            var item = await _setMobileUseCase.ExecuteAsync(sectionId, itemId, dto);
-            return Success(item);
-        }
-        catch (AppException ex)
-        {
-            return Failure<HomeSectionItemResponseDto>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var item = await _setMobileUseCase.ExecuteAsync(sectionId, itemId, dto);
+        return Success(item);
     }
 
     /// <summary>
@@ -165,14 +122,7 @@ public class HomeSectionItemController : ApiController
     [HttpDelete("{itemId:int}/mobile")]
     public async Task<ActionResult<ApiResponse<bool>>> DeleteMobile(int sectionId, int itemId)
     {
-        try
-        {
-            await _deleteMobileUseCase.ExecuteAsync(sectionId, itemId);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _deleteMobileUseCase.ExecuteAsync(sectionId, itemId);
+        return Success(true);
     }
 }

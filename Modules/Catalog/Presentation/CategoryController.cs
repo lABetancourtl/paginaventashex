@@ -4,7 +4,6 @@ using PaginaVentasNet.Api.Common.Responses;
 using PaginaVentasNet.Api.Controllers;
 using PaginaVentasNet.Api.Modules.Catalog.Application.Categories.Dtos;
 using PaginaVentasNet.Api.Modules.Catalog.Application.Categories.UseCases;
-using PaginaVentasNet.Api.Common.Exceptions;
 
 namespace PaginaVentasNet.Api.Modules.Catalog.Presentation;
 
@@ -63,9 +62,9 @@ public class CategoryController : ApiController
     /// </summary>
     /// <returns>Lista de categorías.</returns>
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<List<CategoryResponseDto>>>> GetAll()
+    public async Task<ActionResult<ApiResponse<List<CategoryResponseDto>>>> GetAll(CancellationToken cancellationToken)
     {
-        var categories = await _getCategoriesUseCase.ExecuteAsync();
+        var categories = await _getCategoriesUseCase.ExecuteAsync(cancellationToken);
         return Success(categories);
     }
 
@@ -168,9 +167,9 @@ public class CategoryController : ApiController
     /// </summary>
     /// <returns>El árbol de categorías.</returns>
     [HttpGet("tree")]
-    public async Task<ActionResult<ApiResponse<List<CategoryTreeDto>>>> GetTree()
+    public async Task<ActionResult<ApiResponse<List<CategoryTreeDto>>>> GetTree(CancellationToken cancellationToken)
     {
-        var tree = await _getCategoryTreeUseCase.ExecuteAsync();
+        var tree = await _getCategoryTreeUseCase.ExecuteAsync(cancellationToken: cancellationToken);
         return Success(tree);
     }
 
@@ -181,9 +180,9 @@ public class CategoryController : ApiController
     /// <returns>El árbol con todas las categorías; cada nodo trae isActive.</returns>
     [HttpGet("admin/tree")]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<ApiResponse<List<CategoryTreeDto>>>> GetAdminTree()
+    public async Task<ActionResult<ApiResponse<List<CategoryTreeDto>>>> GetAdminTree(CancellationToken cancellationToken)
     {
-        var tree = await _getCategoryTreeUseCase.ExecuteAsync(includeInactive: true);
+        var tree = await _getCategoryTreeUseCase.ExecuteAsync(includeInactive: true, cancellationToken);
         return Success(tree);
     }
 
@@ -197,15 +196,8 @@ public class CategoryController : ApiController
     [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ApiResponse<bool>>> Reorder(int id, ReorderCategoryDto dto)
     {
-        try
-        {
-            await _reorderCategoryUseCase.ExecuteAsync(id, dto);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _reorderCategoryUseCase.ExecuteAsync(id, dto);
+        return Success(true);
     }
 
 

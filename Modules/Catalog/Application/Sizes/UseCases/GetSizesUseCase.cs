@@ -16,8 +16,8 @@ public class GetSizesUseCase
         _repository = repository;
     }
 
-    public async Task<List<SizeResponseDto>> ExecuteAsync(SizeGroup? sizeGroup, bool includeInactive)
+    public async Task<List<SizeResponseDto>> ExecuteAsync(SizeGroup? sizeGroup, bool includeInactive, CancellationToken cancellationToken = default)
     {
-        return await _repository.GetAllAsync(sizeGroup, includeInactive);
+        return await _repository.GetAllAsync(sizeGroup, includeInactive, cancellationToken);
     }
 }

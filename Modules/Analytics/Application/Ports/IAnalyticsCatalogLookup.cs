@@ -10,9 +10,9 @@ public record CategoryInfo(int Id, string Name, string Slug, int? ParentCategory
 /// <summary>Nombres del catálogo para mostrar las estadísticas con nombres y no con rutas.</summary>
 public interface IAnalyticsCatalogLookup
 {
-    Task<List<ProductInfo>> GetProductsAsync(IEnumerable<int> productIds);
-    Task<List<CategoryInfo>> GetAllCategoriesAsync();
+    Task<List<ProductInfo>> GetProductsAsync(IEnumerable<int> productIds, CancellationToken cancellationToken = default);
+    Task<List<CategoryInfo>> GetAllCategoriesAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Productos que la tienda muestra al público, con su stock.</summary>
-    Task<List<CatalogProduct>> GetVisibleProductsAsync();
+    Task<List<CatalogProduct>> GetVisibleProductsAsync(CancellationToken cancellationToken = default);
 }

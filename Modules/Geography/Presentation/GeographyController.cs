@@ -29,9 +29,9 @@ public class GeographyController : ApiController
     /// Obtiene todos los departamentos de Colombia ordenados alfabéticamente.
     /// </summary>
     [HttpGet("departamentos")]
-    public async Task<ActionResult<ApiResponse<List<DepartamentoDto>>>> GetDepartamentos()
+    public async Task<ActionResult<ApiResponse<List<DepartamentoDto>>>> GetDepartamentos(CancellationToken cancellationToken)
     {
-        var departamentos = await _getDepartamentosUseCase.ExecuteAsync();
+        var departamentos = await _getDepartamentosUseCase.ExecuteAsync(cancellationToken);
         return Success(departamentos);
     }
 

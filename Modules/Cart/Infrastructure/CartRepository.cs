@@ -29,7 +29,7 @@ public class CartRepository : ICartRepository
         return GetByOwnerAsync(CartOwner.ForUser(usuarioId));
     }
 
-    public async Task<CartResponseDto?> GetCartDtoByOwnerAsync(CartOwner owner)
+    public async Task<CartResponseDto?> GetCartDtoByOwnerAsync(CartOwner owner, CancellationToken cancellationToken = default)
     {
         return await ByOwner(owner)
             .Select(c => new CartResponseDto
@@ -57,7 +57,7 @@ public class CartRepository : ICartRepository
                     Quantity = i.Quantity
                 }).ToList()
             })
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task<CartItem?> GetItemByIdAsync(int itemId)

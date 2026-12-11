@@ -14,7 +14,7 @@ public class MunicipioRepository : IMunicipioRepository
         _context = context;
     }
 
-    public async Task<List<MunicipioDto>> GetByDepartamentoAsync(int departamentoCodigo)
+    public async Task<List<MunicipioDto>> GetByDepartamentoAsync(int departamentoCodigo, CancellationToken cancellationToken = default)
     {
         return await _context.Municipios
             .Where(m => m.DepartamentoCodigo == departamentoCodigo)
@@ -25,6 +25,6 @@ public class MunicipioRepository : IMunicipioRepository
                 Nombre = m.Nombre,
                 DepartamentoCodigo = m.DepartamentoCodigo
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 }

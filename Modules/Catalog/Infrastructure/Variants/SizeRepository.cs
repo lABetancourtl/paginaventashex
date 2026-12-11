@@ -26,7 +26,7 @@ public class SizeRepository : ISizeRepository
         return await _context.Sizes.FindAsync(id);
     }
 
-    public async Task<List<SizeResponseDto>> GetAllAsync(SizeGroup? sizeGroup, bool includeInactive)
+    public async Task<List<SizeResponseDto>> GetAllAsync(SizeGroup? sizeGroup, bool includeInactive, CancellationToken cancellationToken = default)
     {
         var query = _context.Sizes.AsQueryable();
 
@@ -47,7 +47,7 @@ public class SizeRepository : ISizeRepository
                 DisplayOrder = s.DisplayOrder,
                 IsActive = s.IsActive
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<bool> ExistsByNameAsync(SizeGroup sizeGroup, string name, int? excludeId = null)

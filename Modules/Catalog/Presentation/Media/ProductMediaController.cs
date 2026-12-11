@@ -87,11 +87,11 @@ public class ProductMediaController : ApiController
     /// <param name="productId">Id del producto.</param>
     [HttpGet]
     public async Task<ActionResult<ApiResponse<List<ProductMediaResponseDto>>>> GetAll(
-        int productId)
+        int productId, CancellationToken cancellationToken)
     {
         try
         {
-            var media = await _getProductMediaUseCase.ExecuteAsync(productId);
+            var media = await _getProductMediaUseCase.ExecuteAsync(productId, cancellationToken);
             return Success(media);
         }
         catch (InvalidOperationException ex)

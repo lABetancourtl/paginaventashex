@@ -16,12 +16,12 @@ public class GetCartUseCase
         _repository = repository;
     }
 
-    public async Task<CartResponseDto> ExecuteAsync(CartOwner? owner)
+    public async Task<CartResponseDto> ExecuteAsync(CartOwner? owner, CancellationToken cancellationToken = default)
     {
         if (owner is null)
             return new CartResponseDto();
 
-        var cart = await _repository.GetCartDtoByOwnerAsync(owner);
+        var cart = await _repository.GetCartDtoByOwnerAsync(owner, cancellationToken);
 
         return cart ?? new CartResponseDto();
     }

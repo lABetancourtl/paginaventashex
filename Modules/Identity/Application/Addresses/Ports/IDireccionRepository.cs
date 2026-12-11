@@ -9,7 +9,7 @@ namespace PaginaVentasNet.Api.Modules.Identity.Application.Addresses.Ports;
 public interface IDireccionRepository
 {
     Task AddAsync(Direccion direccion);
-    Task<List<DireccionResponseDto>> GetByUsuarioIdAsync(int usuarioId);
+    Task<List<DireccionResponseDto>> GetByUsuarioIdAsync(int usuarioId, CancellationToken cancellationToken = default);
     Task<Direccion?> GetEntityByIdAsync(int id);
     Task<Direccion?> GetPrincipalByUsuarioIdAsync(int usuarioId);
     Task RemoveAsync(Direccion direccion);

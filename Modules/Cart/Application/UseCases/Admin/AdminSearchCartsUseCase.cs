@@ -17,7 +17,7 @@ public class AdminSearchCartsUseCase
         _queries = queries;
     }
 
-    public Task<PagedResultDto<AdminCartListItemDto>> ExecuteAsync(AdminSearchCartsDto dto)
+    public Task<PagedResultDto<AdminCartListItemDto>> ExecuteAsync(AdminSearchCartsDto dto, CancellationToken cancellationToken = default)
     {
         if (dto.Page < 1)
             throw new AppException("INVALID_PAGE", "La página debe ser mayor o igual a 1.", 400);
@@ -25,6 +25,6 @@ public class AdminSearchCartsUseCase
         if (dto.InactiveDays is < 0)
             throw new AppException("INVALID_INACTIVE_DAYS", "Los días sin actividad no pueden ser negativos.", 400);
 
-        return _queries.SearchCartsAsync(dto);
+        return _queries.SearchCartsAsync(dto, cancellationToken);
     }
 }

@@ -14,7 +14,7 @@ public class DepartamentoRepository : IDepartamentoRepository
         _context = context;
     }
 
-    public async Task<List<DepartamentoDto>> GetAllAsync()
+    public async Task<List<DepartamentoDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Departamentos
             .OrderBy(d => d.Nombre)
@@ -23,6 +23,6 @@ public class DepartamentoRepository : IDepartamentoRepository
                 Codigo = d.Codigo,
                 Nombre = d.Nombre
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 }

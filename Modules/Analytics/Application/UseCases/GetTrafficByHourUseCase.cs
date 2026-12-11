@@ -16,10 +16,10 @@ public class GetTrafficByHourUseCase
         _provider = provider;
     }
 
-    public async Task<List<HourBucketDto>> ExecuteAsync(DateOnly? from, DateOnly? to)
+    public async Task<List<HourBucketDto>> ExecuteAsync(DateOnly? from, DateOnly? to, CancellationToken cancellationToken = default)
     {
         var range = AnalyticsRange.Create(from, to);
-        var points = await _provider.GetSeriesAsync(range.StartUtc, range.EndUtc, TimeUnit.Hour);
+        var points = await _provider.GetSeriesAsync(range.StartUtc, range.EndUtc, TimeUnit.Hour, cancellationToken);
 
         var buckets = Enumerable.Range(0, 24)
             .Select(h => new HourBucketDto { Hour = h })

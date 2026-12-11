@@ -14,11 +14,11 @@ public class GetStockMovementsUseCase
         _inventory = inventory;
     }
 
-    public Task<PagedResultDto<StockMovementResponseDto>> ExecuteAsync(SearchStockMovementsDto dto)
+    public Task<PagedResultDto<StockMovementResponseDto>> ExecuteAsync(SearchStockMovementsDto dto, CancellationToken cancellationToken = default)
     {
         if (dto.Page < 1)
             dto.Page = 1;
 
-        return _inventory.SearchMovementsAsync(dto);
+        return _inventory.SearchMovementsAsync(dto, cancellationToken);
     }
 }

@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PaginaVentasNet.Api.Common.Exceptions;
 using PaginaVentasNet.Api.Common.Responses;
 using PaginaVentasNet.Api.Controllers;
 using PaginaVentasNet.Api.Modules.Catalog.Application.Variants.Dtos;
@@ -37,17 +36,10 @@ public class ProductVariantController : ApiController
     /// Lista todas las variantes de un producto, activas o no.
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<List<ProductVariantResponseDto>>>> GetAll(int productId)
+    public async Task<ActionResult<ApiResponse<List<ProductVariantResponseDto>>>> GetAll(int productId, CancellationToken cancellationToken)
     {
-        try
-        {
-            var variants = await _getVariantsUseCase.ExecuteAsync(productId);
-            return Success(variants);
-        }
-        catch (AppException ex)
-        {
-            return Failure<List<ProductVariantResponseDto>>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var variants = await _getVariantsUseCase.ExecuteAsync(productId, cancellationToken);
+        return Success(variants);
     }
 
     /// <summary>
@@ -57,15 +49,8 @@ public class ProductVariantController : ApiController
     [HttpPost]
     public async Task<ActionResult<ApiResponse<int>>> Create(int productId, CreateProductVariantDto dto)
     {
-        try
-        {
-            var id = await _createVariantUseCase.ExecuteAsync(productId, dto);
-            return Success(id, 201);
-        }
-        catch (AppException ex)
-        {
-            return Failure<int>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var id = await _createVariantUseCase.ExecuteAsync(productId, dto);
+        return Success(id, 201);
     }
 
     /// <summary>
@@ -76,15 +61,8 @@ public class ProductVariantController : ApiController
     public async Task<ActionResult<ApiResponse<bool>>> Update(
         int productId, int variantId, UpdateProductVariantDto dto)
     {
-        try
-        {
-            await _updateVariantUseCase.ExecuteAsync(productId, variantId, dto);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _updateVariantUseCase.ExecuteAsync(productId, variantId, dto);
+        return Success(true);
     }
 
     /// <summary>
@@ -93,15 +71,8 @@ public class ProductVariantController : ApiController
     [HttpPatch("{variantId:int}/activate")]
     public async Task<ActionResult<ApiResponse<bool>>> Activate(int productId, int variantId)
     {
-        try
-        {
-            await _changeStatusUseCase.ActivateAsync(productId, variantId);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _changeStatusUseCase.ActivateAsync(productId, variantId);
+        return Success(true);
     }
 
     /// <summary>
@@ -110,14 +81,7 @@ public class ProductVariantController : ApiController
     [HttpPatch("{variantId:int}/deactivate")]
     public async Task<ActionResult<ApiResponse<bool>>> Deactivate(int productId, int variantId)
     {
-        try
-        {
-            await _changeStatusUseCase.DeactivateAsync(productId, variantId);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _changeStatusUseCase.DeactivateAsync(productId, variantId);
+        return Success(true);
     }
 }

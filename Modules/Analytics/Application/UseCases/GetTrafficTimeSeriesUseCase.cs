@@ -17,7 +17,7 @@ public class GetTrafficTimeSeriesUseCase
         _provider = provider;
     }
 
-    public async Task<List<TimeSeriesPointDto>> ExecuteAsync(DateOnly? from, DateOnly? to, TimeUnit unit)
+    public async Task<List<TimeSeriesPointDto>> ExecuteAsync(DateOnly? from, DateOnly? to, TimeUnit unit, CancellationToken cancellationToken = default)
     {
         var range = AnalyticsRange.Create(from, to);
 
@@ -25,7 +25,7 @@ public class GetTrafficTimeSeriesUseCase
             throw new AppException("ANALYTICS_INVALID_RANGE",
                 $"La vista por hora admite hasta {MaxDaysByHour} días.", 400);
 
-        var points = await _provider.GetSeriesAsync(range.StartUtc, range.EndUtc, unit);
+        var points = await _provider.GetSeriesAsync(range.StartUtc, range.EndUtc, unit, cancellationToken);
         var byDate = points.ToDictionary(p => p.Date);
 
         // Se rellenan los intervalos sin visitas con cero para que la gráfica no salte

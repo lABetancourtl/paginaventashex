@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PaginaVentasNet.Api.Common.Responses;
@@ -58,10 +57,10 @@ public class OrderController : ApiController
     /// Obtiene todos los pedidos del usuario autenticado.
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<List<OrderResponseDto>>>> GetMyOrders()
+    public async Task<ActionResult<ApiResponse<List<OrderResponseDto>>>> GetMyOrders(CancellationToken cancellationToken)
     {
         var usuarioId = GetUsuarioId();
-        var orders = await _getOrdersUseCase.ExecuteAsync(usuarioId);
+        var orders = await _getOrdersUseCase.ExecuteAsync(usuarioId, cancellationToken);
         return Success(orders);
     }
 
@@ -126,11 +125,11 @@ public class OrderController : ApiController
     [HttpGet("refunds")]
     [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ApiResponse<List<OrderResponseDto>>>> GetRefunds(
-        [FromQuery] RefundStatus status = RefundStatus.Pending)
+        [FromQuery] RefundStatus status = RefundStatus.Pending, CancellationToken cancellationToken = default)
     {
         try
         {
-            var orders = await _getOrdersUseCase.ExecuteByRefundStatusAsync(status);
+            var orders = await _getOrdersUseCase.ExecuteByRefundStatusAsync(status, cancellationToken);
             return Success(orders);
         }
         catch (InvalidOperationException ex)
@@ -163,9 +162,9 @@ public class OrderController : ApiController
     /// </summary>
     [HttpGet("all")]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<ApiResponse<List<OrderResponseDto>>>> GetAll()
+    public async Task<ActionResult<ApiResponse<List<OrderResponseDto>>>> GetAll(CancellationToken cancellationToken)
     {
-        var orders = await _getOrdersUseCase.ExecuteAllAsync();
+        var orders = await _getOrdersUseCase.ExecuteAllAsync(cancellationToken);
         return Success(orders);
     }
 
@@ -187,14 +186,4 @@ public class OrderController : ApiController
         }
     }
 
-    private int GetUsuarioId()
-    {
-        var claim = User.FindFirst(ClaimTypes.NameIdentifier)
-                    ?? User.FindFirst("sub");
-
-        if (claim is null)
-            throw new InvalidOperationException("No se pudo obtener el Id del usuario del token.");
-
-        return int.Parse(claim.Value);
-    }
 }

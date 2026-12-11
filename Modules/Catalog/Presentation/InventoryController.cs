@@ -1,7 +1,5 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PaginaVentasNet.Api.Common.Exceptions;
 using PaginaVentasNet.Api.Common.Responses;
 using PaginaVentasNet.Api.Controllers;
 using PaginaVentasNet.Api.Modules.Catalog.Application.Inventory.Dtos;
@@ -41,9 +39,9 @@ public class InventoryController : ApiController
     /// </summary>
     [HttpGet("variants")]
     public async Task<ActionResult<ApiResponse<PagedResultDto<InventoryVariantDto>>>> GetVariants(
-        [FromQuery] SearchInventoryDto dto)
+        [FromQuery] SearchInventoryDto dto, CancellationToken cancellationToken)
     {
-        var result = await _searchInventoryUseCase.ExecuteAsync(dto);
+        var result = await _searchInventoryUseCase.ExecuteAsync(dto, cancellationToken);
         return Success(result);
     }
 
@@ -54,15 +52,8 @@ public class InventoryController : ApiController
     [HttpPost("movements")]
     public async Task<ActionResult<ApiResponse<int>>> RegisterMovement(RegisterStockMovementDto dto)
     {
-        try
-        {
-            var count = await _registerMovementUseCase.ExecuteAsync(dto, GetUsuarioId());
-            return Success(count, 201);
-        }
-        catch (AppException ex)
-        {
-            return Failure<int>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var count = await _registerMovementUseCase.ExecuteAsync(dto, GetUsuarioId());
+        return Success(count, 201);
     }
 
     /// <summary>
@@ -72,15 +63,8 @@ public class InventoryController : ApiController
     [HttpPost("adjustments")]
     public async Task<ActionResult<ApiResponse<int>>> Adjust(AdjustStockDto dto)
     {
-        try
-        {
-            var stock = await _adjustStockUseCase.ExecuteAsync(dto, GetUsuarioId());
-            return Success(stock, 201);
-        }
-        catch (AppException ex)
-        {
-            return Failure<int>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var stock = await _adjustStockUseCase.ExecuteAsync(dto, GetUsuarioId());
+        return Success(stock, 201);
     }
 
     /// <summary>
@@ -89,20 +73,10 @@ public class InventoryController : ApiController
     /// </summary>
     [HttpGet("movements")]
     public async Task<ActionResult<ApiResponse<PagedResultDto<StockMovementResponseDto>>>> GetMovements(
-        [FromQuery] SearchStockMovementsDto dto)
+        [FromQuery] SearchStockMovementsDto dto, CancellationToken cancellationToken)
     {
-        var result = await _getMovementsUseCase.ExecuteAsync(dto);
+        var result = await _getMovementsUseCase.ExecuteAsync(dto, cancellationToken);
         return Success(result);
     }
 
-    private int GetUsuarioId()
-    {
-        var claim = User.FindFirst(ClaimTypes.NameIdentifier)
-                    ?? User.FindFirst("sub");
-
-        if (claim is null)
-            throw new AppException("UNAUTHORIZED", "No se pudo obtener el Id del usuario del token.", 401);
-
-        return int.Parse(claim.Value);
-    }
 }

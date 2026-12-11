@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PaginaVentasNet.Api.Common.Exceptions;
 using PaginaVentasNet.Api.Common.Responses;
 using PaginaVentasNet.Api.Controllers;
 using PaginaVentasNet.Api.Modules.Home.Application.Dtos;
@@ -42,9 +41,9 @@ public class HomeSectionController : ApiController
     /// Lista todas las secciones de la página de inicio, activas o no, en orden.
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<List<HomeSectionResponseDto>>>> GetAll()
+    public async Task<ActionResult<ApiResponse<List<HomeSectionResponseDto>>>> GetAll(CancellationToken cancellationToken)
     {
-        var sections = await _getSectionsUseCase.ExecuteAsync();
+        var sections = await _getSectionsUseCase.ExecuteAsync(cancellationToken);
         return Success(sections);
     }
 
@@ -55,15 +54,8 @@ public class HomeSectionController : ApiController
     [HttpPost]
     public async Task<ActionResult<ApiResponse<int>>> Create(CreateHomeSectionDto dto)
     {
-        try
-        {
-            var id = await _createSectionUseCase.ExecuteAsync(dto);
-            return Success(id, 201);
-        }
-        catch (AppException ex)
-        {
-            return Failure<int>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var id = await _createSectionUseCase.ExecuteAsync(dto);
+        return Success(id, 201);
     }
 
     /// <summary>
@@ -73,15 +65,8 @@ public class HomeSectionController : ApiController
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ApiResponse<bool>>> Update(int id, UpdateHomeSectionDto dto)
     {
-        try
-        {
-            await _updateSectionUseCase.ExecuteAsync(id, dto);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _updateSectionUseCase.ExecuteAsync(id, dto);
+        return Success(true);
     }
 
     /// <summary>
@@ -90,15 +75,8 @@ public class HomeSectionController : ApiController
     [HttpPatch("{id:int}/activate")]
     public async Task<ActionResult<ApiResponse<bool>>> Activate(int id)
     {
-        try
-        {
-            await _changeStatusUseCase.ActivateAsync(id);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _changeStatusUseCase.ActivateAsync(id);
+        return Success(true);
     }
 
     /// <summary>
@@ -107,15 +85,8 @@ public class HomeSectionController : ApiController
     [HttpPatch("{id:int}/deactivate")]
     public async Task<ActionResult<ApiResponse<bool>>> Deactivate(int id)
     {
-        try
-        {
-            await _changeStatusUseCase.DeactivateAsync(id);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _changeStatusUseCase.DeactivateAsync(id);
+        return Success(true);
     }
 
     /// <summary>
@@ -124,15 +95,8 @@ public class HomeSectionController : ApiController
     [HttpPatch("{id:int}/reorder")]
     public async Task<ActionResult<ApiResponse<bool>>> Reorder(int id, ReorderHomeSectionDto dto)
     {
-        try
-        {
-            await _reorderSectionUseCase.ExecuteAsync(id, dto);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _reorderSectionUseCase.ExecuteAsync(id, dto);
+        return Success(true);
     }
 
     /// <summary>
@@ -141,14 +105,7 @@ public class HomeSectionController : ApiController
     [HttpDelete("{id:int}")]
     public async Task<ActionResult<ApiResponse<bool>>> Delete(int id)
     {
-        try
-        {
-            await _deleteSectionUseCase.ExecuteAsync(id);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _deleteSectionUseCase.ExecuteAsync(id);
+        return Success(true);
     }
 }

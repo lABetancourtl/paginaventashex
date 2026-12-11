@@ -22,7 +22,7 @@ public class DireccionRepository : IDireccionRepository
         await _context.Direcciones.AddAsync(direccion);
     }
 
-    public async Task<List<DireccionResponseDto>> GetByUsuarioIdAsync(int usuarioId)
+    public async Task<List<DireccionResponseDto>> GetByUsuarioIdAsync(int usuarioId, CancellationToken cancellationToken = default)
     {
         return await _context.Direcciones
             .Where(d => d.UsuarioId == usuarioId)
@@ -43,7 +43,7 @@ public class DireccionRepository : IDireccionRepository
                 NombreQuienRecibe = d.NombreQuienRecibe,
                 EsPrincipal = d.EsPrincipal
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<Direccion?> GetEntityByIdAsync(int id)
@@ -71,16 +71,20 @@ public class DireccionRepository : IDireccionRepository
 
     public async Task<string> GetDepartamentoNombreAsync(int departamentoCodigo)
     {
-        var departamento = await _context.Departamentos
-            .FirstOrDefaultAsync(d => d.Codigo == departamentoCodigo);
-        return departamento?.Nombre ?? string.Empty;
+        var nombre = await _context.Departamentos
+            .Where(d => d.Codigo == departamentoCodigo)
+            .Select(d => d.Nombre)
+            .FirstOrDefaultAsync();
+        return nombre ?? string.Empty;
     }
 
     public async Task<string> GetMunicipioNombreAsync(int municipioCodigo)
     {
-        var municipio = await _context.Municipios
-            .FirstOrDefaultAsync(m => m.Codigo == municipioCodigo);
-        return municipio?.Nombre ?? string.Empty;
+        var nombre = await _context.Municipios
+            .Where(m => m.Codigo == municipioCodigo)
+            .Select(m => m.Nombre)
+            .FirstOrDefaultAsync();
+        return nombre ?? string.Empty;
     }   
 
     public async Task<IDisposable> BeginTransactionAsync()

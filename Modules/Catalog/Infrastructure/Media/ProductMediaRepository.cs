@@ -70,7 +70,7 @@ public class ProductMediaRepository : IProductMediaRepository
         await _context.SaveChangesAsync();
     }
 
-    public async Task<List<ProductMediaResponseDto>> GetAllByProductIdAsync(int productId)
+    public async Task<List<ProductMediaResponseDto>> GetAllByProductIdAsync(int productId, CancellationToken cancellationToken = default)
     {
         return await _context.ProductMedia
             .Where(m => m.ProductId == productId)
@@ -82,7 +82,7 @@ public class ProductMediaRepository : IProductMediaRepository
                 MediaType = m.MediaType,
                 DisplayOrder = m.DisplayOrder
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<ProductMedia?> GetNextImageAsync(int productId, int excludeMediaId)

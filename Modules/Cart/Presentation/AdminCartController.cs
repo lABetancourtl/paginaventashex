@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PaginaVentasNet.Api.Common.Exceptions;
 using PaginaVentasNet.Api.Common.Responses;
 using PaginaVentasNet.Api.Controllers;
 using PaginaVentasNet.Api.Modules.Cart.Application.Dtos;
@@ -41,16 +40,16 @@ public class AdminCartController : ApiController
     /// </summary>
     [HttpGet]
     public Task<ActionResult<ApiResponse<PagedResultDto<AdminCartListItemDto>>>> Search(
-        [FromQuery] AdminSearchCartsDto dto)
-        => Run(() => _searchCartsUseCase.ExecuteAsync(dto));
+        [FromQuery] AdminSearchCartsDto dto, CancellationToken cancellationToken)
+        => Run(() => _searchCartsUseCase.ExecuteAsync(dto, cancellationToken));
 
     /// <summary>
     /// Métricas de los carritos con items: cantidad (usuarios vs. invitados), unidades, valor total,
     /// ticket promedio y abandonados (sin actividad hace más de abandonedDays días; por defecto 7, entre 1 y 90).
     /// </summary>
     [HttpGet("summary")]
-    public Task<ActionResult<ApiResponse<AdminCartSummaryDto>>> Summary(int? abandonedDays)
-        => Run(() => _getCartSummaryUseCase.ExecuteAsync(abandonedDays));
+    public Task<ActionResult<ApiResponse<AdminCartSummaryDto>>> Summary(int? abandonedDays, CancellationToken cancellationToken)
+        => Run(() => _getCartSummaryUseCase.ExecuteAsync(abandonedDays, cancellationToken));
 
     /// <summary>
     /// Variantes presentes en carritos, de más a menos unidades, frente a su stock actual.
@@ -58,8 +57,8 @@ public class AdminCartController : ApiController
     /// </summary>
     [HttpGet("demand")]
     public Task<ActionResult<ApiResponse<PagedResultDto<CartDemandItemDto>>>> Demand(
-        [FromQuery] AdminSearchCartDemandDto dto)
-        => Run(() => _getCartDemandUseCase.ExecuteAsync(dto));
+        [FromQuery] AdminSearchCartDemandDto dto, CancellationToken cancellationToken)
+        => Run(() => _getCartDemandUseCase.ExecuteAsync(dto, cancellationToken));
 
     /// <summary>
     /// Detalle de un carrito con sus items, el stock actual de cada variante y si el cliente
@@ -71,13 +70,6 @@ public class AdminCartController : ApiController
 
     private async Task<ActionResult<ApiResponse<T>>> Run<T>(Func<Task<T>> action)
     {
-        try
-        {
-            return Success(await action());
-        }
-        catch (AppException ex)
-        {
-            return Failure<T>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        return Success(await action());
     }
 }

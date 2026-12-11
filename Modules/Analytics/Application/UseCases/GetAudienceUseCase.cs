@@ -19,13 +19,13 @@ public class GetAudienceUseCase
         _provider = provider;
     }
 
-    public async Task<AudienceDto> ExecuteAsync(DateOnly? from, DateOnly? to)
+    public async Task<AudienceDto> ExecuteAsync(DateOnly? from, DateOnly? to, CancellationToken cancellationToken = default)
     {
         var range = AnalyticsRange.Create(from, to);
 
-        var devices = await _provider.GetMetricAsync(range.StartUtc, range.EndUtc, AnalyticsMetric.Device, 20);
-        var countries = await _provider.GetMetricAsync(range.StartUtc, range.EndUtc, AnalyticsMetric.Country, TopLocations);
-        var cities = await _provider.GetMetricAsync(range.StartUtc, range.EndUtc, AnalyticsMetric.City, TopLocations);
+        var devices = await _provider.GetMetricAsync(range.StartUtc, range.EndUtc, AnalyticsMetric.Device, 20, cancellationToken);
+        var countries = await _provider.GetMetricAsync(range.StartUtc, range.EndUtc, AnalyticsMetric.Country, TopLocations, cancellationToken);
+        var cities = await _provider.GetMetricAsync(range.StartUtc, range.EndUtc, AnalyticsMetric.City, TopLocations, cancellationToken);
 
         // Toda visita tiene dispositivo: su suma es el total de visitantes del periodo
         var total = devices.Sum(d => d.Visitors);

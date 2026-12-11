@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PaginaVentasNet.Api.Common.Exceptions;
 using PaginaVentasNet.Api.Common.Responses;
 using PaginaVentasNet.Api.Controllers;
 using PaginaVentasNet.Api.Modules.Analytics.Application.Dtos;
@@ -52,8 +51,8 @@ public class AnalyticsController : ApiController
     /// con el periodo anterior de la misma longitud para comparar.
     /// </summary>
     [HttpGet("summary")]
-    public Task<ActionResult<ApiResponse<TrafficSummaryDto>>> Summary(DateOnly? from, DateOnly? to)
-        => Run(() => _summaryUseCase.ExecuteAsync(from, to));
+    public Task<ActionResult<ApiResponse<TrafficSummaryDto>>> Summary(DateOnly? from, DateOnly? to, CancellationToken cancellationToken)
+        => Run(() => _summaryUseCase.ExecuteAsync(from, to, cancellationToken));
 
     /// <summary>
     /// Visitantes y páginas vistas por intervalo (Hour, Day o Month). Los intervalos sin visitas vienen en cero.
@@ -61,57 +60,50 @@ public class AnalyticsController : ApiController
     /// </summary>
     [HttpGet("timeseries")]
     public Task<ActionResult<ApiResponse<List<TimeSeriesPointDto>>>> TimeSeries(
-        DateOnly? from, DateOnly? to, TimeUnit unit = TimeUnit.Day)
-        => Run(() => _timeSeriesUseCase.ExecuteAsync(from, to, unit));
+        DateOnly? from, DateOnly? to, TimeUnit unit = TimeUnit.Day, CancellationToken cancellationToken = default)
+        => Run(() => _timeSeriesUseCase.ExecuteAsync(from, to, unit, cancellationToken));
 
     /// <summary>Tráfico del rango agrupado en las 24 horas del día (hora de Colombia).</summary>
     [HttpGet("hours")]
-    public Task<ActionResult<ApiResponse<List<HourBucketDto>>>> Hours(DateOnly? from, DateOnly? to)
-        => Run(() => _byHourUseCase.ExecuteAsync(from, to));
+    public Task<ActionResult<ApiResponse<List<HourBucketDto>>>> Hours(DateOnly? from, DateOnly? to, CancellationToken cancellationToken)
+        => Run(() => _byHourUseCase.ExecuteAsync(from, to, cancellationToken));
 
     /// <summary>Productos más vistos, de mayor a menor. limit entre 1 y 100.</summary>
     [HttpGet("products")]
     public Task<ActionResult<ApiResponse<List<ProductViewsDto>>>> Products(
-        DateOnly? from, DateOnly? to, int limit = 20)
-        => Run(() => _productViewsUseCase.ExecuteAsync(from, to, limit));
+        DateOnly? from, DateOnly? to, int limit = 20, CancellationToken cancellationToken = default)
+        => Run(() => _productViewsUseCase.ExecuteAsync(from, to, limit, cancellationToken));
 
     /// <summary>
     /// Árbol de categorías → subcategorías con sus vistas. TotalViews suma la categoría y sus subcategorías;
     /// ProductViews suma las vistas de los productos que pertenecen a ellas.
     /// </summary>
     [HttpGet("categories")]
-    public Task<ActionResult<ApiResponse<List<CategoryViewsDto>>>> Categories(DateOnly? from, DateOnly? to)
-        => Run(() => _categoryViewsUseCase.ExecuteAsync(from, to));
+    public Task<ActionResult<ApiResponse<List<CategoryViewsDto>>>> Categories(DateOnly? from, DateOnly? to, CancellationToken cancellationToken)
+        => Run(() => _categoryViewsUseCase.ExecuteAsync(from, to, cancellationToken));
 
     /// <summary>
     /// Dispositivos (mobile, computer, tablet), países (código ISO) y ciudades, con su % de visitantes.
     /// La ubicación sale de la IP: las visitas desde la red local no tienen ubicación.
     /// </summary>
     [HttpGet("audience")]
-    public Task<ActionResult<ApiResponse<AudienceDto>>> Audience(DateOnly? from, DateOnly? to)
-        => Run(() => _audienceUseCase.ExecuteAsync(from, to));
+    public Task<ActionResult<ApiResponse<AudienceDto>>> Audience(DateOnly? from, DateOnly? to, CancellationToken cancellationToken)
+        => Run(() => _audienceUseCase.ExecuteAsync(from, to, cancellationToken));
 
     /// <summary>Personas en la tienda en este momento.</summary>
     [HttpGet("realtime")]
-    public Task<ActionResult<ApiResponse<RealtimeDto>>> Realtime()
-        => Run(() => _realtimeUseCase.ExecuteAsync());
+    public Task<ActionResult<ApiResponse<RealtimeDto>>> Realtime(CancellationToken cancellationToken)
+        => Run(() => _realtimeUseCase.ExecuteAsync(cancellationToken));
 
     /// <summary>
     /// Productos visibles sin stock que se están viendo (reponer) y productos con stock con menos vistas (destacar).
     /// </summary>
     [HttpGet("catalog-alerts")]
-    public Task<ActionResult<ApiResponse<CatalogAlertsDto>>> CatalogAlerts(DateOnly? from, DateOnly? to)
-        => Run(() => _catalogAlertsUseCase.ExecuteAsync(from, to));
+    public Task<ActionResult<ApiResponse<CatalogAlertsDto>>> CatalogAlerts(DateOnly? from, DateOnly? to, CancellationToken cancellationToken)
+        => Run(() => _catalogAlertsUseCase.ExecuteAsync(from, to, cancellationToken));
 
     private async Task<ActionResult<ApiResponse<T>>> Run<T>(Func<Task<T>> action)
     {
-        try
-        {
-            return Success(await action());
-        }
-        catch (AppException ex)
-        {
-            return Failure<T>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        return Success(await action());
     }
 }

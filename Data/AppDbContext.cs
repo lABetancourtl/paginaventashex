@@ -1,3 +1,7 @@
+using PaginaVentasNet.Api.Modules.Content.Domain;
+using PaginaVentasNet.Api.Modules.Shipping.Domain;
+using PaginaVentasNet.Api.Modules.Shipping.Infrastructure;
+using PaginaVentasNet.Api.Modules.Content.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using PaginaVentasNet.Api.Modules.Cart.Domain;
 using PaginaVentasNet.Api.Modules.Cart.Infrastructure;
@@ -49,6 +53,9 @@ public class AppDbContext : DbContext
     public DbSet<Order> Orders { get; set; }
     public DbSet<OrderItem> OrderItems { get; set; } 
     public DbSet<PaymentTransaction> PaymentTransactions { get; set; }
+    public DbSet<StoreSettings> StoreSettings { get; set; }
+    public DbSet<ContentPage> ContentPages { get; set; }
+    public DbSet<ShippingSettings> ShippingSettings { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -72,5 +79,8 @@ public class AppDbContext : DbContext
         modelBuilder.ApplyConfiguration(new OrderConfiguration());
         modelBuilder.ApplyConfiguration(new OrderItemConfiguration());
         modelBuilder.ApplyConfiguration(new PaymentTransactionConfiguration());
+        modelBuilder.ApplyConfiguration(new StoreSettingsConfiguration());
+        modelBuilder.ApplyConfiguration(new ContentPageConfiguration());
+        modelBuilder.ApplyConfiguration(new ShippingSettingsConfiguration());
     }
 }

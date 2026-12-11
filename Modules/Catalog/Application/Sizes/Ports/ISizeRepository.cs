@@ -8,7 +8,7 @@ public interface ISizeRepository
 {
     Task AddAsync(Size size);
     Task<Size?> GetEntityByIdAsync(int id);
-    Task<List<SizeResponseDto>> GetAllAsync(SizeGroup? sizeGroup, bool includeInactive);
+    Task<List<SizeResponseDto>> GetAllAsync(SizeGroup? sizeGroup, bool includeInactive, CancellationToken cancellationToken = default);
     Task<bool> ExistsByNameAsync(SizeGroup sizeGroup, string name, int? excludeId = null);
     Task<int> GetNextDisplayOrderAsync(SizeGroup sizeGroup);
     Task<Size?> GetSiblingByDisplayOrderAsync(SizeGroup sizeGroup, int displayOrder);

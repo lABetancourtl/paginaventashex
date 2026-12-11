@@ -21,9 +21,9 @@ public class GetHomeSectionItemsUseCase
         _items = items;
     }
 
-    public async Task<List<HomeSectionItemResponseDto>> ExecuteAsync(int sectionId)
+    public async Task<List<HomeSectionItemResponseDto>> ExecuteAsync(int sectionId, CancellationToken cancellationToken = default)
     {
-        var section = await _sections.GetEntityByIdAsync(sectionId);
+        var section = await _sections.GetEntityByIdAsync(sectionId, cancellationToken);
 
         if (section is null)
             throw new AppException("HOME_SECTION_NOT_FOUND",
@@ -33,6 +33,6 @@ public class GetHomeSectionItemsUseCase
             throw new AppException("HOME_SECTION_INVALID_TYPE",
                 "Solo los banners tienen medios.", 400);
 
-        return await _items.GetDtosBySectionIdAsync(sectionId);
+        return await _items.GetDtosBySectionIdAsync(sectionId, cancellationToken);
     }
 }

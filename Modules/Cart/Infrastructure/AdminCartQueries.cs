@@ -32,7 +32,7 @@ public class AdminCartQueries : IAdminCartQueries
         _context = context;
     }
 
-    public async Task<PagedResultDto<AdminCartListItemDto>> SearchCartsAsync(AdminSearchCartsDto dto)
+    public async Task<PagedResultDto<AdminCartListItemDto>> SearchCartsAsync(AdminSearchCartsDto dto, CancellationToken cancellationToken = default)
     {
         var query = CartsWithUser();
 
@@ -68,12 +68,12 @@ public class AdminCartQueries : IAdminCartQueries
             _ => rows.OrderByDescending(r => r.UpdatedAtUtc).ThenByDescending(r => r.Id)
         };
 
-        var totalItems = await rows.CountAsync();
+        var totalItems = await rows.CountAsync(cancellationToken);
 
         var page = await rows
             .Skip((dto.Page - 1) * PageSize)
             .Take(PageSize)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return new PagedResultDto<AdminCartListItemDto>
         {
@@ -83,10 +83,10 @@ public class AdminCartQueries : IAdminCartQueries
         };
     }
 
-    public async Task<AdminCartDetailDto?> GetCartDetailAsync(int cartId)
+    public async Task<AdminCartDetailDto?> GetCartDetailAsync(int cartId, CancellationToken cancellationToken = default)
     {
         var row = await ToRows(CartsWithUser().Where(x => x.Cart.Id == cartId))
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
 
         if (row is null)
             return null;
@@ -116,7 +116,7 @@ public class AdminCartQueries : IAdminCartQueries
                 CurrentStock = i.Variant == null ? 0 : i.Variant.Stock,
                 IsAvailable = i.Variant != null && i.Variant.IsActive
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         // La visibilidad del producto se resuelve con la regla única del catálogo
         var productIds = detail.Items.Select(i => i.ProductId).Distinct().ToList();
@@ -124,7 +124,7 @@ public class AdminCartQueries : IAdminCartQueries
                 .WhereVisible()
                 .Where(p => productIds.Contains(p.Id))
                 .Select(p => p.Id)
-                .ToListAsync())
+                .ToListAsync(cancellationToken))
             .ToHashSet();
 
         foreach (var item in detail.Items)
@@ -133,7 +133,7 @@ public class AdminCartQueries : IAdminCartQueries
         return detail;
     }
 
-    public async Task<AdminCartSummaryDto> GetSummaryAsync(int abandonedDays)
+    public async Task<AdminCartSummaryDto> GetSummaryAsync(int abandonedDays, CancellationToken cancellationToken = default)
     {
         var carts = await _context.Carts
             .Where(c => c.Items.Any())
@@ -144,7 +144,7 @@ public class AdminCartQueries : IAdminCartQueries
                 Units = c.Items.Sum(i => i.Quantity),
                 Total = c.Items.AsQueryable().Sum(LineTotal)
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         var cutoff = DateTime.UtcNow.AddDays(-abandonedDays);
         var userCarts = carts.Where(c => !c.IsGuest).ToList();
@@ -176,7 +176,7 @@ public class AdminCartQueries : IAdminCartQueries
         };
     }
 
-    public async Task<PagedResultDto<CartDemandItemDto>> GetDemandAsync(AdminSearchCartDemandDto dto)
+    public async Task<PagedResultDto<CartDemandItemDto>> GetDemandAsync(AdminSearchCartDemandDto dto, CancellationToken cancellationToken = default)
     {
         // Un carrito tiene a lo sumo un item por variante (índice único), así que Count = carritos
         var demand = _context.CartItems
@@ -202,7 +202,7 @@ public class AdminCartQueries : IAdminCartQueries
         if (dto.OnlyShortage)
             query = query.Where(x => x.d.Units > x.v.Stock);
 
-        var totalItems = await query.CountAsync();
+        var totalItems = await query.CountAsync(cancellationToken);
 
         var items = await query
             .OrderByDescending(x => x.d.Units)
@@ -227,7 +227,7 @@ public class AdminCartQueries : IAdminCartQueries
                 UnitsInCarts = x.d.Units,
                 CurrentStock = x.v.Stock
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return new PagedResultDto<CartDemandItemDto>
         {

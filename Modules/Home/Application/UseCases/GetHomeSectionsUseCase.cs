@@ -15,8 +15,8 @@ public class GetHomeSectionsUseCase
         _repository = repository;
     }
 
-    public async Task<List<HomeSectionResponseDto>> ExecuteAsync()
+    public async Task<List<HomeSectionResponseDto>> ExecuteAsync(CancellationToken cancellationToken = default)
     {
-        return await _repository.GetAllDtosAsync();
+        return await _repository.GetAllDtosAsync(cancellationToken);
     }
 }

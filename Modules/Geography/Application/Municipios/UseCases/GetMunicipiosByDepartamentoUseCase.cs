@@ -15,8 +15,8 @@ public class GetMunicipiosByDepartamentoUseCase
         _repository = repository;
     }
 
-    public async Task<List<MunicipioDto>> ExecuteAsync(int departamentoCodigo)
+    public async Task<List<MunicipioDto>> ExecuteAsync(int departamentoCodigo, CancellationToken cancellationToken = default)
     {
-        return await _repository.GetByDepartamentoAsync(departamentoCodigo);
+        return await _repository.GetByDepartamentoAsync(departamentoCodigo, cancellationToken);
     }
 }

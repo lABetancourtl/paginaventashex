@@ -20,7 +20,7 @@ public class InventoryRepository : IInventoryRepository
         _context = context;
     }
 
-    public async Task<PagedResultDto<InventoryVariantDto>> SearchVariantsAsync(SearchInventoryDto dto)
+    public async Task<PagedResultDto<InventoryVariantDto>> SearchVariantsAsync(SearchInventoryDto dto, CancellationToken cancellationToken = default)
     {
         var query = from v in _context.ProductVariants
                     join p in _context.Products on v.ProductId equals p.Id
@@ -47,7 +47,7 @@ public class InventoryRepository : IInventoryRepository
         if (dto.MaxStock.HasValue)
             query = query.Where(x => x.v.Stock <= dto.MaxStock.Value);
 
-        var totalItems = await query.CountAsync();
+        var totalItems = await query.CountAsync(cancellationToken);
 
         var items = await query
             .OrderBy(x => x.p.Name)
@@ -74,7 +74,7 @@ public class InventoryRepository : IInventoryRepository
                 IsActive = x.v.IsActive,
                 LastMovementAtUtc = x.v.Movements.Max(m => (DateTime?)m.CreatedAtUtc)
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return new PagedResultDto<InventoryVariantDto>
         {
@@ -84,7 +84,7 @@ public class InventoryRepository : IInventoryRepository
         };
     }
 
-    public async Task<PagedResultDto<StockMovementResponseDto>> SearchMovementsAsync(SearchStockMovementsDto dto)
+    public async Task<PagedResultDto<StockMovementResponseDto>> SearchMovementsAsync(SearchStockMovementsDto dto, CancellationToken cancellationToken = default)
     {
         var query = from m in _context.StockMovements
                     join v in _context.ProductVariants on m.VariantId equals v.Id
@@ -121,7 +121,7 @@ public class InventoryRepository : IInventoryRepository
             query = query.Where(x => x.m.CreatedAtUtc < to);
         }
 
-        var totalItems = await query.CountAsync();
+        var totalItems = await query.CountAsync(cancellationToken);
 
         var items = await query
             .OrderByDescending(x => x.m.CreatedAtUtc)
@@ -149,7 +149,7 @@ public class InventoryRepository : IInventoryRepository
                     .FirstOrDefault(),
                 CreatedAtUtc = x.m.CreatedAtUtc
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return new PagedResultDto<StockMovementResponseDto>
         {

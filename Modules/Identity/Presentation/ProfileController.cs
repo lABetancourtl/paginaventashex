@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PaginaVentasNet.Api.Common.Responses;
@@ -33,12 +32,12 @@ public class ProfileController : ApiController
     /// Obtiene el perfil del usuario autenticado.
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<ProfileResponseDto>>> GetProfile()
+    public async Task<ActionResult<ApiResponse<ProfileResponseDto>>> GetProfile(CancellationToken cancellationToken)
     {
         try
         {
             var usuarioId = GetUsuarioId();
-            var profile = await _getProfileUseCase.ExecuteAsync(usuarioId);
+            var profile = await _getProfileUseCase.ExecuteAsync(usuarioId, cancellationToken);
             return Success(profile);
         }
         catch (InvalidOperationException ex)
@@ -102,20 +101,9 @@ public class ProfileController : ApiController
         }
     }
 
-
     /// <summary>
     /// Obtiene el Id del usuario autenticado a partir de los claims del token. Lanza una excepción si no se puede obtener el Id.
     /// </summary>
     /// <returns></returns>
     /// <exception cref="InvalidOperationException"></exception>
-    private int GetUsuarioId()
-    {
-        var claim = User.FindFirst(ClaimTypes.NameIdentifier)
-                    ?? User.FindFirst("sub");
-
-        if (claim is null)
-            throw new InvalidOperationException("No se pudo obtener el Id del usuario del token.");
-
-        return int.Parse(claim.Value);
-    }
 }

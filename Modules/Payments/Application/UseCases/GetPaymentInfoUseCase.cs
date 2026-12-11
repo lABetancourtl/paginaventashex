@@ -28,9 +28,9 @@ public class GetPaymentInfoUseCase
         _paymentService = paymentService;
     }
 
-    public async Task<PaymentInfoDto> ExecuteAsync(int orderId, int usuarioId)
+    public async Task<PaymentInfoDto> ExecuteAsync(int orderId, int usuarioId, CancellationToken cancellationToken = default)
     {
-        var order = await _orderRepository.GetEntityByIdAsync(orderId);
+        var order = await _orderRepository.GetEntityByIdAsync(orderId, cancellationToken);
 
         if (order is null || order.UsuarioId != usuarioId)
             throw new InvalidOperationException(

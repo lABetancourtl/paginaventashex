@@ -17,27 +17,27 @@ public class GetOrdersUseCase
         _repository = repository;
     }
 
-    public async Task<List<OrderResponseDto>> ExecuteAsync(int usuarioId)
+    public async Task<List<OrderResponseDto>> ExecuteAsync(int usuarioId, CancellationToken cancellationToken = default)
     {
-        return await _repository.GetByUsuarioIdAsync(usuarioId);
+        return await _repository.GetByUsuarioIdAsync(usuarioId, cancellationToken);
     }
 
-    public async Task<OrderResponseDto?> ExecuteAsync(int orderId, int usuarioId)
+    public async Task<OrderResponseDto?> ExecuteAsync(int orderId, int usuarioId, CancellationToken cancellationToken = default)
     {
-        return await _repository.GetByIdAsync(orderId, usuarioId);
+        return await _repository.GetByIdAsync(orderId, usuarioId, cancellationToken);
     }
 
-    public async Task<List<OrderResponseDto>> ExecuteAllAsync()
+    public async Task<List<OrderResponseDto>> ExecuteAllAsync(CancellationToken cancellationToken = default)
     {
-        return await _repository.GetAllAsync();
+        return await _repository.GetAllAsync(cancellationToken);
     }
 
-    public async Task<List<OrderResponseDto>> ExecuteByRefundStatusAsync(RefundStatus status)
+    public async Task<List<OrderResponseDto>> ExecuteByRefundStatusAsync(RefundStatus status, CancellationToken cancellationToken = default)
     {
         if (!Enum.IsDefined(status) || status == RefundStatus.NotRequired)
             throw new InvalidOperationException(
                 "Solo se pueden consultar devoluciones Pending o Completed.");
 
-        return await _repository.GetByRefundStatusAsync(status);
+        return await _repository.GetByRefundStatusAsync(status, cancellationToken);
     }
 }

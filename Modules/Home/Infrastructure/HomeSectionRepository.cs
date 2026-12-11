@@ -23,12 +23,12 @@ public class HomeSectionRepository : IHomeSectionRepository
         await _context.HomeSections.AddAsync(section);
     }
 
-    public async Task<HomeSection?> GetEntityByIdAsync(int id)
+    public async Task<HomeSection?> GetEntityByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        return await _context.HomeSections.FindAsync(id);
+        return await _context.HomeSections.FindAsync(new object[] { id }, cancellationToken);
     }
 
-    public async Task<List<HomeSectionResponseDto>> GetAllDtosAsync()
+    public async Task<List<HomeSectionResponseDto>> GetAllDtosAsync(CancellationToken cancellationToken = default)
     {
         return await _context.HomeSections
             .OrderBy(s => s.DisplayOrder)
@@ -47,10 +47,10 @@ public class HomeSectionRepository : IHomeSectionRepository
                 ProductCount = s.Products.Count,
                 CreatedAtUtc = s.CreatedAtUtc
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<List<HomePageSectionDto>> GetPublicSectionsAsync()
+    public async Task<List<HomePageSectionDto>> GetPublicSectionsAsync(CancellationToken cancellationToken = default)
     {
         // La regla de visibilidad vive en CatalogVisibility. Aquí solo se pregunta por pertenencia.
         var visibleCategoryIds = _context.Categories.WhereVisible().Select(c => c.Id);
@@ -111,7 +111,7 @@ public class HomeSectionRepository : IHomeSectionRepository
                     })
                     .ToList()
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         // Una sección que se queda sin nada que mostrar no sale en la página
         return sections

@@ -19,9 +19,9 @@ public class GetCategoriesUseCase
     /// Obtiene todas las categorías.
     /// </summary>
     /// <returns>Lista de categorías.</returns>
-    public async Task<List<CategoryResponseDto>> ExecuteAsync()
+    public async Task<List<CategoryResponseDto>> ExecuteAsync(CancellationToken cancellationToken = default)
     {
-        return await _repository.GetAllAsync();
+        return await _repository.GetAllAsync(cancellationToken);
     }
 
     /// <summary>
@@ -29,8 +29,8 @@ public class GetCategoriesUseCase
     /// </summary>
     /// <param name="id">Id de la categoría a buscar.</param>
     /// <returns>Datos de la categoría o null si no existe.</returns>
-    public async Task<CategoryResponseDto?> ExecuteAsync(int id)
+    public async Task<CategoryResponseDto?> ExecuteAsync(int id, CancellationToken cancellationToken = default)
     {
-        return await _repository.GetByIdAsync(id);
+        return await _repository.GetByIdAsync(id, cancellationToken);
     }
 }

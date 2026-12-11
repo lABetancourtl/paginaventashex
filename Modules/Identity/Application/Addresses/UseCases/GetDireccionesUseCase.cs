@@ -20,8 +20,8 @@ public class GetDireccionesUseCase
     /// </summary>
     /// <param name="usuarioId"></param>
     /// <returns></returns>
-    public async Task<List<DireccionResponseDto>> ExecuteAsync(int usuarioId)
+    public async Task<List<DireccionResponseDto>> ExecuteAsync(int usuarioId, CancellationToken cancellationToken = default)
     {
-        return await _repository.GetByUsuarioIdAsync(usuarioId);
+        return await _repository.GetByUsuarioIdAsync(usuarioId, cancellationToken);
     }
 }

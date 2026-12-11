@@ -43,11 +43,11 @@ public class CategoryRepository : ICategoryRepository
     /// Verifica si existe una categoría con ese slug y si es visible en el catálogo:
     /// ella misma y su categoría padre (si tiene) deben estar activas.
     /// </summary>
-    public async Task<bool> ExistsActiveBySlugAsync(string slug)
+    public async Task<bool> ExistsActiveBySlugAsync(string slug, CancellationToken cancellationToken = default)
     {
         return await _context.Categories
             .WhereVisible()
-            .AnyAsync(c => c.Slug == slug);
+            .AnyAsync(c => c.Slug == slug, cancellationToken);
     }
 
     /// <summary>
@@ -63,7 +63,7 @@ public class CategoryRepository : ICategoryRepository
     /// Obtiene todas las categorías.
     /// </summary>
     /// <returns>Lista de categorías.</returns>
-    public async Task<List<CategoryResponseDto>> GetAllAsync()
+    public async Task<List<CategoryResponseDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Categories
             .Select(c => new CategoryResponseDto
@@ -78,7 +78,7 @@ public class CategoryRepository : ICategoryRepository
             })
             .OrderBy(c => c.ParentCategoryId)
             .ThenBy(c => c.DisplayOrder)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     /// <summary>
@@ -97,7 +97,7 @@ public class CategoryRepository : ICategoryRepository
     /// </summary>
     /// <param name="id">Id de la categoría a obtener.</param>
     /// <returns>DTO de la categoría o null si no existe.</returns>
-    public async Task<CategoryResponseDto?> GetByIdAsync(int id)
+    public async Task<CategoryResponseDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _context.Categories
             .Where(c => c.Id == id)
@@ -111,7 +111,7 @@ public class CategoryRepository : ICategoryRepository
                 DisplayOrder = c.DisplayOrder,
                 CreatedAtUtc = c.CreatedAtUtc
             })
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>
@@ -139,17 +139,19 @@ public class CategoryRepository : ICategoryRepository
     /// Con includeInactive = false (tienda pública) solo incluye las activas.
     /// Con includeInactive = true (panel admin) incluye todas, para poder reactivarlas.
     /// </summary>
-    public async Task<List<CategoryTreeDto>> GetTreeAsync(bool includeInactive = false)
+    public async Task<List<CategoryTreeDto>> GetTreeAsync(bool includeInactive = false, CancellationToken cancellationToken = default)
     {
         var query = _context.Categories.AsQueryable();
 
         if (!includeInactive)
             query = query.Where(c => c.IsActive);
 
+        // Solo lectura: no hace falta que el contexto rastree las categorías
         var todasLasCategorias = await query
+            .AsNoTracking()
             .OrderBy(c => c.DisplayOrder)
             .ThenBy(c => c.Name)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return todasLasCategorias
             .Where(c => c.ParentCategoryId == null)

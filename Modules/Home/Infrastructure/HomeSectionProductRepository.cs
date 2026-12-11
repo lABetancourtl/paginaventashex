@@ -25,7 +25,7 @@ public class HomeSectionProductRepository : IHomeSectionProductRepository
             .ToListAsync();
     }
 
-    public async Task<List<HomeSectionProductResponseDto>> GetDtosBySectionIdAsync(int sectionId)
+    public async Task<List<HomeSectionProductResponseDto>> GetDtosBySectionIdAsync(int sectionId, CancellationToken cancellationToken = default)
     {
         var visibleProductIds = _context.Products.WhereVisible().Select(p => p.Id);
 
@@ -47,7 +47,7 @@ public class HomeSectionProductRepository : IHomeSectionProductRepository
                 IsActive = hp.Product.IsActive,
                 IsVisible = visibleProductIds.Contains(hp.ProductId)
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<List<int>> GetExistingProductIdsAsync(IEnumerable<int> productIds)

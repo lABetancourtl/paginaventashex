@@ -20,11 +20,11 @@ public record MetricCount(string Value, long Visitors);
 /// </summary>
 public interface IAnalyticsProvider
 {
-    Task<TrafficStats> GetStatsAsync(DateTime startUtc, DateTime endUtc);
-    Task<List<TrafficPoint>> GetSeriesAsync(DateTime startUtc, DateTime endUtc, TimeUnit unit);
-    Task<List<PathViews>> GetPathViewsAsync(DateTime startUtc, DateTime endUtc);
-    Task<List<MetricCount>> GetMetricAsync(DateTime startUtc, DateTime endUtc, AnalyticsMetric metric, int limit);
+    Task<TrafficStats> GetStatsAsync(DateTime startUtc, DateTime endUtc, CancellationToken cancellationToken = default);
+    Task<List<TrafficPoint>> GetSeriesAsync(DateTime startUtc, DateTime endUtc, TimeUnit unit, CancellationToken cancellationToken = default);
+    Task<List<PathViews>> GetPathViewsAsync(DateTime startUtc, DateTime endUtc, CancellationToken cancellationToken = default);
+    Task<List<MetricCount>> GetMetricAsync(DateTime startUtc, DateTime endUtc, AnalyticsMetric metric, int limit, CancellationToken cancellationToken = default);
 
     /// <summary>Personas en la tienda en este momento (últimos minutos, según Umami).</summary>
-    Task<long> GetActiveVisitorsAsync();
+    Task<long> GetActiveVisitorsAsync(CancellationToken cancellationToken = default);
 }

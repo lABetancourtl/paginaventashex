@@ -15,9 +15,9 @@ public class GetHomePageUseCase
         _repository = repository;
     }
 
-    public async Task<HomePageResponseDto> ExecuteAsync()
+    public async Task<HomePageResponseDto> ExecuteAsync(CancellationToken cancellationToken = default)
     {
-        var sections = await _repository.GetPublicSectionsAsync();
+        var sections = await _repository.GetPublicSectionsAsync(cancellationToken);
 
         return new HomePageResponseDto { Sections = sections };
     }

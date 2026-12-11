@@ -27,7 +27,7 @@ public class SearchProductsUseCase
     /// </summary>
     /// <param name="dto">Datos de búsqueda: texto, categorySlug, onSale y página.</param>
     /// <returns>Resultado paginado de productos que coinciden con los criterios de búsqueda.</returns>
-    public async Task<PagedResultDto<ProductResponseDto>> ExecuteAsync(SearchProductsDto dto)
+    public async Task<PagedResultDto<ProductResponseDto>> ExecuteAsync(SearchProductsDto dto, CancellationToken cancellationToken = default)
     {
         if (dto.Page < 1)
             dto.Page = 1;
@@ -36,13 +36,13 @@ public class SearchProductsUseCase
         {
             var slug = dto.CategorySlug.Trim().ToLower();
 
-            var existe = await _categoryRepository.ExistsActiveBySlugAsync(slug);
+            var existe = await _categoryRepository.ExistsActiveBySlugAsync(slug, cancellationToken);
 
             if (!existe)
                 throw new AppException("CATEGORY_NOT_FOUND",
                     $"No existe la categoría '{dto.CategorySlug}'.", 404);
         }
 
-        return await _repository.SearchAsync(dto);
+        return await _repository.SearchAsync(dto, cancellationToken);
     }
 }

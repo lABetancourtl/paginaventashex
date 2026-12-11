@@ -41,12 +41,25 @@ public class ProductRepository : IProductRepository
  
 
     /// <summary>
+    /// Ids de todos los productos visibles en la tienda, ordenados. Lo usa el sitemap.
+    /// </summary>
+    public async Task<List<int>> GetVisibleIdsAsync(CancellationToken cancellationToken = default)
+    {
+        return await _context.Products
+            .AsNoTracking()
+            .WhereVisible()
+            .OrderBy(p => p.Id)
+            .Select(p => p.Id)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>
     /// Obtiene un producto por su Id, con la opción de filtrar solo los productos visibles.
     /// </summary>
     /// <param name="id">Id del producto a buscar.</param>
     /// <param name="onlyVisible">Indica si solo se deben incluir productos visibles.</param>
     /// <returns>Datos del producto o null si no existe.</returns>
-    public async Task<ProductResponseDto?> GetByIdAsync(int id, bool onlyVisible = false)
+    public async Task<ProductResponseDto?> GetByIdAsync(int id, bool onlyVisible = false, CancellationToken cancellationToken = default)
     {
         var query = _context.Products
             .Include(p => p.Category)
@@ -109,7 +122,7 @@ public class ProductRepository : IProductRepository
                     .ToList(),
                 CreatedAtUtc = p.CreatedAtUtc
             })
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>
@@ -117,9 +130,9 @@ public class ProductRepository : IProductRepository
     /// </summary>
     /// <param name="id">Id del producto a buscar.</param>
     /// <returns>Entidad del producto o null si no existe.</returns>
-    public async Task<Product?> GetEntityByIdAsync(int id)
+    public async Task<Product?> GetEntityByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        return await _context.Products.FindAsync(id);
+        return await _context.Products.FindAsync(new object[] { id }, cancellationToken);
     }
 
     /// <summary>
@@ -148,7 +161,7 @@ public class ProductRepository : IProductRepository
     /// </summary>
     /// <param name="dto">DTO que contiene los criterios de búsqueda: search, page.</param>
     /// <returns>Resultado paginado de productos que coinciden con los criterios de búsqueda.</returns>
-    public async Task<PagedResultDto<ProductResponseDto>> SearchAsync(SearchProductsDto dto)
+    public async Task<PagedResultDto<ProductResponseDto>> SearchAsync(SearchProductsDto dto, CancellationToken cancellationToken = default)
     {
         const int pageSize = 24;
 
@@ -176,10 +189,11 @@ public class ProductRepository : IProductRepository
         if (dto.OnSale == true)
             query = query.Where(p => p.DiscountPercent != null);
 
-        var totalItems = await query.CountAsync();
+        var totalItems = await query.CountAsync(cancellationToken);
 
         var items = await query
             .OrderBy(p => p.Name)
+            .ThenBy(p => p.Id) // desempate: con nombres repetidos las páginas no se cruzan
             .Skip((dto.Page - 1) * pageSize)
             .Take(pageSize)
             .Select(p => new ProductResponseDto
@@ -209,7 +223,7 @@ public class ProductRepository : IProductRepository
                 Media = new List<ProductMediaResponseDto>(),
                 CreatedAtUtc = p.CreatedAtUtc
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return new PagedResultDto<ProductResponseDto>
         {
@@ -224,7 +238,7 @@ public class ProductRepository : IProductRepository
     /// </summary>
     /// <param name="dto"></param>
     /// <returns></returns>
-    public async Task<PagedResultDto<ProductResponseDto>> AdminSearchAsync(AdminSearchProductsDto dto)
+    public async Task<PagedResultDto<ProductResponseDto>> AdminSearchAsync(AdminSearchProductsDto dto, CancellationToken cancellationToken = default)
     {
         const int pageSize = 24;
 
@@ -248,10 +262,11 @@ public class ProductRepository : IProductRepository
         if (dto.IsActive.HasValue)
             query = query.Where(p => p.IsActive == dto.IsActive.Value);
 
-        var totalItems = await query.CountAsync();
+        var totalItems = await query.CountAsync(cancellationToken);
 
         var items = await query
             .OrderBy(p => p.Name)
+            .ThenBy(p => p.Id) // desempate: con nombres repetidos las páginas no se cruzan
             .Skip((dto.Page - 1) * pageSize)
             .Take(pageSize)
             .Select(p => new ProductResponseDto
@@ -277,7 +292,7 @@ public class ProductRepository : IProductRepository
                 Media = new List<ProductMediaResponseDto>(),
                 CreatedAtUtc = p.CreatedAtUtc
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return new PagedResultDto<ProductResponseDto>
         {

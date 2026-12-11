@@ -20,7 +20,7 @@ public class PaymentTransactionRepository : IPaymentTransactionRepository
         await _context.PaymentTransactions.AddAsync(transaction);
     }
 
-    public async Task<List<PaymentTransactionResponseDto>> GetAllAsync()
+    public async Task<List<PaymentTransactionResponseDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.PaymentTransactions
             .OrderByDescending(t => t.ReceivedAtUtc)
@@ -42,7 +42,7 @@ public class PaymentTransactionRepository : IPaymentTransactionRepository
                 CustomerName = t.CustomerName,
                 ReceivedAtUtc = t.ReceivedAtUtc
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     public async Task SaveChangesAsync()

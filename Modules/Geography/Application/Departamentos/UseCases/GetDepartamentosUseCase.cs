@@ -15,8 +15,8 @@ public class GetDepartamentosUseCase
         _repository = repository;
     }
 
-    public async Task<List<DepartamentoDto>> ExecuteAsync()
+    public async Task<List<DepartamentoDto>> ExecuteAsync(CancellationToken cancellationToken = default)
     {
-        return await _repository.GetAllAsync();
+        return await _repository.GetAllAsync(cancellationToken);
     }
 }

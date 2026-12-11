@@ -8,6 +8,6 @@ public interface IUsuarioRepository
     Task<bool> ExistsByEmailAsync(string email);
     Task<Usuario?> GetByEmailAsync(string email);
     Task SaveChangesAsync();
-    Task<Usuario?> GetByIdAsync(int id);
+    Task<Usuario?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task UpdateAsync(Usuario usuario);
 }

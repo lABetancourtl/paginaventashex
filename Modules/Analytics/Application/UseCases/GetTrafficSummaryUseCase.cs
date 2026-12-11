@@ -17,13 +17,13 @@ public class GetTrafficSummaryUseCase
         _provider = provider;
     }
 
-    public async Task<TrafficSummaryDto> ExecuteAsync(DateOnly? from, DateOnly? to)
+    public async Task<TrafficSummaryDto> ExecuteAsync(DateOnly? from, DateOnly? to, CancellationToken cancellationToken = default)
     {
         var range = AnalyticsRange.Create(from, to);
         var previous = range.Previous();
 
-        var current = await _provider.GetStatsAsync(range.StartUtc, range.EndUtc);
-        var before = await _provider.GetStatsAsync(previous.StartUtc, previous.EndUtc);
+        var current = await _provider.GetStatsAsync(range.StartUtc, range.EndUtc, cancellationToken);
+        var before = await _provider.GetStatsAsync(previous.StartUtc, previous.EndUtc, cancellationToken);
 
         return new TrafficSummaryDto
         {

@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PaginaVentasNet.Api.Common.Responses;
@@ -39,10 +38,10 @@ public class AddressController : ApiController
     /// Obtiene todas las direcciones del usuario autenticado.
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<List<DireccionResponseDto>>>> GetAll()
+    public async Task<ActionResult<ApiResponse<List<DireccionResponseDto>>>> GetAll(CancellationToken cancellationToken)
     {
         var usuarioId = GetUsuarioId();
-        var direcciones = await _getUseCase.ExecuteAsync(usuarioId);
+        var direcciones = await _getUseCase.ExecuteAsync(usuarioId, cancellationToken);
         return Success(direcciones);
     }
 
@@ -110,7 +109,6 @@ public class AddressController : ApiController
         }
     }
 
-
     /// <summary>
     /// Actualiza una dirección existente del usuario autenticado.
     /// </summary>
@@ -131,17 +129,6 @@ public class AddressController : ApiController
         {
             return Failure<bool>("ADDRESS_VALIDATION", ex.Message, 400);
         }
-    }
-
-    private int GetUsuarioId()
-    {
-        var claim = User.FindFirst(ClaimTypes.NameIdentifier)
-                    ?? User.FindFirst("sub");
-
-        if (claim is null)
-            throw new InvalidOperationException("No se pudo obtener el Id del usuario del token.");
-
-        return int.Parse(claim.Value);
     }
 
     

@@ -37,9 +37,9 @@ public class UmamiAnalyticsProvider : IAnalyticsProvider
         _logger = logger;
     }
 
-    public async Task<TrafficStats> GetStatsAsync(DateTime startUtc, DateTime endUtc)
+    public async Task<TrafficStats> GetStatsAsync(DateTime startUtc, DateTime endUtc, CancellationToken cancellationToken = default)
     {
-        using var doc = (await GetAsync($"stats?{RangeQuery(startUtc, endUtc)}"))!;
+        using var doc = (await GetAsync($"stats?{RangeQuery(startUtc, endUtc)}", cancellationToken))!;
         var root = doc.RootElement;
 
         return new TrafficStats(
@@ -50,13 +50,13 @@ public class UmamiAnalyticsProvider : IAnalyticsProvider
             TotalTimeSeconds: ReadStat(root, "totaltime"));
     }
 
-    public async Task<List<TrafficPoint>> GetSeriesAsync(DateTime startUtc, DateTime endUtc, TimeUnit unit)
+    public async Task<List<TrafficPoint>> GetSeriesAsync(DateTime startUtc, DateTime endUtc, TimeUnit unit, CancellationToken cancellationToken = default)
     {
         var unitName = unit.ToString().ToLowerInvariant();
         var query = $"{RangeQuery(startUtc, endUtc)}&unit={unitName}" +
                     $"&timezone={Uri.EscapeDataString(AnalyticsRange.TimeZoneId)}";
 
-        using var doc = (await GetAsync($"pageviews?{query}"))!;
+        using var doc = (await GetAsync($"pageviews?{query}", cancellationToken))!;
         var root = doc.RootElement;
 
         var pageviews = ReadSeries(root, "pageviews");
@@ -71,12 +71,12 @@ public class UmamiAnalyticsProvider : IAnalyticsProvider
             .ToList();
     }
 
-    public async Task<List<PathViews>> GetPathViewsAsync(DateTime startUtc, DateTime endUtc)
+    public async Task<List<PathViews>> GetPathViewsAsync(DateTime startUtc, DateTime endUtc, CancellationToken cancellationToken = default)
     {
         var query = $"{RangeQuery(startUtc, endUtc)}&type={_options.PathMetricType}&limit={PathMetricLimit}";
 
         // Umami v3: /metrics devuelve visitantes únicos por ruta; las páginas vistas están en /metrics/expanded
-        using (var expanded = await GetAsync($"metrics/expanded?{query}", allowNotFound: true))
+        using (var expanded = await GetAsync($"metrics/expanded?{query}", cancellationToken, allowNotFound: true))
         {
             if (expanded is not null && expanded.RootElement.ValueKind == JsonValueKind.Array)
             {
@@ -89,7 +89,7 @@ public class UmamiAnalyticsProvider : IAnalyticsProvider
         }
 
         // Umami v2: /metrics ya devuelve páginas vistas
-        using var doc = (await GetAsync($"metrics?{query}"))!;
+        using var doc = (await GetAsync($"metrics?{query}", cancellationToken))!;
 
         if (doc.RootElement.ValueKind != JsonValueKind.Array)
             return new List<PathViews>();
@@ -102,10 +102,10 @@ public class UmamiAnalyticsProvider : IAnalyticsProvider
     }
 
     public async Task<List<MetricCount>> GetMetricAsync(
-        DateTime startUtc, DateTime endUtc, AnalyticsMetric metric, int limit)
+        DateTime startUtc, DateTime endUtc, AnalyticsMetric metric, int limit, CancellationToken cancellationToken = default)
     {
         var type = metric.ToString().ToLowerInvariant();
-        using var doc = (await GetAsync($"metrics?{RangeQuery(startUtc, endUtc)}&type={type}&limit={limit}"))!;
+        using var doc = (await GetAsync($"metrics?{RangeQuery(startUtc, endUtc)}&type={type}&limit={limit}", cancellationToken))!;
 
         if (doc.RootElement.ValueKind != JsonValueKind.Array)
             return new List<MetricCount>();
@@ -117,9 +117,9 @@ public class UmamiAnalyticsProvider : IAnalyticsProvider
             .ToList();
     }
 
-    public async Task<long> GetActiveVisitorsAsync()
+    public async Task<long> GetActiveVisitorsAsync(CancellationToken cancellationToken = default)
     {
-        using var doc = (await GetAsync("active"))!;
+        using var doc = (await GetAsync("active", cancellationToken))!;
         var root = doc.RootElement;
 
         // v3: { "visitors": 3 }; v2: { "x": 3 }
@@ -135,7 +135,8 @@ public class UmamiAnalyticsProvider : IAnalyticsProvider
     // ---------- HTTP ----------
 
     /// <summary>Con allowNotFound, un 404 devuelve null (endpoint que no existe en esa versión de Umami).</summary>
-    private async Task<JsonDocument?> GetAsync(string relativePath, bool allowNotFound = false)
+    private async Task<JsonDocument?> GetAsync(
+        string relativePath, CancellationToken cancellationToken, bool allowNotFound = false)
     {
         if (!_options.IsConfigured)
             throw Unavailable("Las estadísticas no están configuradas en el servidor.");
@@ -144,13 +145,13 @@ public class UmamiAnalyticsProvider : IAnalyticsProvider
 
         try
         {
-            var response = await SendAsync(url, await GetTokenAsync());
+            var response = await SendAsync(url, await GetTokenAsync(cancellationToken), cancellationToken);
 
             if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
                 response.Dispose();
                 _cache.Remove(TokenCacheKey);
-                response = await SendAsync(url, await GetTokenAsync());
+                response = await SendAsync(url, await GetTokenAsync(cancellationToken), cancellationToken);
             }
 
             using (response)
@@ -164,25 +165,27 @@ public class UmamiAnalyticsProvider : IAnalyticsProvider
                     throw Unavailable("No se pudieron obtener las estadísticas.");
                 }
 
-                await using var stream = await response.Content.ReadAsStreamAsync();
-                return await JsonDocument.ParseAsync(stream);
+                await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+                return await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
             }
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        // Si el cliente cerró la petición, la cancelación sigue su curso: no es una falla de Umami
+        catch (Exception ex) when ((ex is HttpRequestException or TaskCanceledException or JsonException)
+                                   && !cancellationToken.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "No se pudo consultar Umami ({Path})", relativePath);
             throw Unavailable("El servicio de estadísticas no está disponible.");
         }
     }
 
-    private async Task<HttpResponseMessage> SendAsync(string url, string token)
+    private async Task<HttpResponseMessage> SendAsync(string url, string token, CancellationToken cancellationToken)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        return await _http.SendAsync(request);
+        return await _http.SendAsync(request, cancellationToken);
     }
 
-    private async Task<string> GetTokenAsync()
+    private async Task<string> GetTokenAsync(CancellationToken cancellationToken)
     {
         if (_cache.TryGetValue(TokenCacheKey, out string? cached) && cached is not null)
             return cached;
@@ -190,7 +193,7 @@ public class UmamiAnalyticsProvider : IAnalyticsProvider
         // Cuerpo con Content-Length (no chunked): algunos proxies no aceptan cuerpos por partes
         var body = JsonSerializer.Serialize(new { username = _options.Username, password = _options.Password });
         using var content = new StringContent(body, Encoding.UTF8, "application/json");
-        using var response = await _http.PostAsync($"{_options.BaseUrl}/api/auth/login", content);
+        using var response = await _http.PostAsync($"{_options.BaseUrl}/api/auth/login", content, cancellationToken);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -198,7 +201,8 @@ public class UmamiAnalyticsProvider : IAnalyticsProvider
             throw Unavailable("No se pudo iniciar sesión en el servicio de estadísticas.");
         }
 
-        using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+        using var doc = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
         var token = doc.RootElement.GetProperty("token").GetString()
                     ?? throw Unavailable("El servicio de estadísticas no devolvió un token.");
 

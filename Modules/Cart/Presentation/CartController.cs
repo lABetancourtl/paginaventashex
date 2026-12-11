@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PaginaVentasNet.Api.Common.Responses;
@@ -48,9 +47,9 @@ public class CartController : ApiController
     /// Si no hay carrito, retorna uno vacío.
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<CartResponseDto>>> GetCart()
+    public async Task<ActionResult<ApiResponse<CartResponseDto>>> GetCart(CancellationToken cancellationToken)
     {
-        var cart = await _getCartUseCase.ExecuteAsync(ResolveOwner());
+        var cart = await _getCartUseCase.ExecuteAsync(ResolveOwner(), cancellationToken);
         return Success(cart);
     }
 
@@ -190,14 +189,4 @@ public class CartController : ApiController
             $"Inicia sesión o envía el token del carrito en el header {CartTokenHeader}.", 400);
     }
 
-    private int GetUsuarioId()
-    {
-        var claim = User.FindFirst(ClaimTypes.NameIdentifier)
-                    ?? User.FindFirst("sub");
-
-        if (claim is null)
-            throw new InvalidOperationException("No se pudo obtener el Id del usuario del token.");
-
-        return int.Parse(claim.Value);
-    }
 }

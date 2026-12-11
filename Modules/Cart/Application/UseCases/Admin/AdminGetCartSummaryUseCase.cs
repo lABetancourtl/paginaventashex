@@ -19,13 +19,13 @@ public class AdminGetCartSummaryUseCase
         _queries = queries;
     }
 
-    public Task<AdminCartSummaryDto> ExecuteAsync(int? abandonedDays)
+    public Task<AdminCartSummaryDto> ExecuteAsync(int? abandonedDays, CancellationToken cancellationToken = default)
     {
         var days = abandonedDays ?? DefaultAbandonedDays;
 
         if (days is < 1 or > 90)
             throw new AppException("INVALID_ABANDONED_DAYS", "abandonedDays debe estar entre 1 y 90.", 400);
 
-        return _queries.GetSummaryAsync(days);
+        return _queries.GetSummaryAsync(days, cancellationToken);
     }
 }

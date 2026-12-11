@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PaginaVentasNet.Api.Common.Exceptions;
 using PaginaVentasNet.Api.Common.Responses;
 using PaginaVentasNet.Api.Controllers;
 using PaginaVentasNet.Api.Modules.Home.Application.Dtos;
@@ -31,17 +30,10 @@ public class HomeSectionProductController : ApiController
     /// el producto no se muestra en la página de inicio (está desactivado o su categoría lo está).
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<List<HomeSectionProductResponseDto>>>> GetAll(int sectionId)
+    public async Task<ActionResult<ApiResponse<List<HomeSectionProductResponseDto>>>> GetAll(int sectionId, CancellationToken cancellationToken)
     {
-        try
-        {
-            var products = await _getProductsUseCase.ExecuteAsync(sectionId);
-            return Success(products);
-        }
-        catch (AppException ex)
-        {
-            return Failure<List<HomeSectionProductResponseDto>>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        var products = await _getProductsUseCase.ExecuteAsync(sectionId, cancellationToken);
+        return Success(products);
     }
 
     /// <summary>
@@ -51,14 +43,7 @@ public class HomeSectionProductController : ApiController
     [HttpPut]
     public async Task<ActionResult<ApiResponse<bool>>> Set(int sectionId, SetHomeSectionProductsDto dto)
     {
-        try
-        {
-            await _setProductsUseCase.ExecuteAsync(sectionId, dto);
-            return Success(true);
-        }
-        catch (AppException ex)
-        {
-            return Failure<bool>(ex.Code, ex.Message, ex.StatusCode);
-        }
+        await _setProductsUseCase.ExecuteAsync(sectionId, dto);
+        return Success(true);
     }
 }

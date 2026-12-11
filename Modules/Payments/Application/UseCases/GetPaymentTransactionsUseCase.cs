@@ -16,8 +16,8 @@ public class GetPaymentTransactionsUseCase
         _repository = repository;
     }
 
-    public async Task<List<PaymentTransactionResponseDto>> ExecuteAsync()
+    public async Task<List<PaymentTransactionResponseDto>> ExecuteAsync(CancellationToken cancellationToken = default)
     {
-        return await _repository.GetAllAsync();
+        return await _repository.GetAllAsync(cancellationToken);
     }
 }

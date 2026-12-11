@@ -22,11 +22,11 @@ public class GetCategoryViewsUseCase
         _catalog = catalog;
     }
 
-    public async Task<List<CategoryViewsDto>> ExecuteAsync(DateOnly? from, DateOnly? to)
+    public async Task<List<CategoryViewsDto>> ExecuteAsync(DateOnly? from, DateOnly? to, CancellationToken cancellationToken = default)
     {
         var range = AnalyticsRange.Create(from, to);
-        var paths = await _provider.GetPathViewsAsync(range.StartUtc, range.EndUtc);
-        var categories = await _catalog.GetAllCategoriesAsync();
+        var paths = await _provider.GetPathViewsAsync(range.StartUtc, range.EndUtc, cancellationToken);
+        var categories = await _catalog.GetAllCategoriesAsync(cancellationToken);
 
         // Vistas de las páginas de categoría, por slug
         var viewsBySlug = new Dictionary<string, long>();
@@ -38,7 +38,7 @@ public class GetCategoryViewsUseCase
 
         // Vistas de productos, por la categoría a la que pertenece cada producto
         var productViews = ProductViewCounter.Count(paths);
-        var products = await _catalog.GetProductsAsync(productViews.Keys);
+        var products = await _catalog.GetProductsAsync(productViews.Keys, cancellationToken);
         var productViewsByCategory = products
             .GroupBy(p => p.CategoryId)
             .ToDictionary(g => g.Key, g => g.Sum(p => productViews[p.Id]));

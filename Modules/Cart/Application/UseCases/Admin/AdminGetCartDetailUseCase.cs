@@ -16,9 +16,9 @@ public class AdminGetCartDetailUseCase
         _queries = queries;
     }
 
-    public async Task<AdminCartDetailDto> ExecuteAsync(int cartId)
+    public async Task<AdminCartDetailDto> ExecuteAsync(int cartId, CancellationToken cancellationToken = default)
     {
-        return await _queries.GetCartDetailAsync(cartId)
+        return await _queries.GetCartDetailAsync(cartId, cancellationToken)
                ?? throw new AppException("CART_NOT_FOUND", $"No existe el carrito con Id '{cartId}'.", 404);
     }
 }

@@ -44,7 +44,7 @@ public class ProductVariantRepository : IProductVariantRepository
             .ToListAsync();
     }
 
-    public async Task<List<ProductVariantResponseDto>> GetAllDtosByProductIdAsync(int productId)
+    public async Task<List<ProductVariantResponseDto>> GetAllDtosByProductIdAsync(int productId, CancellationToken cancellationToken = default)
     {
         return await _context.ProductVariants
             .Where(v => v.ProductId == productId)
@@ -66,7 +66,7 @@ public class ProductVariantRepository : IProductVariantRepository
                 Stock = v.Stock,
                 IsActive = v.IsActive
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<bool> ExistsBySkuAsync(string sku, int? excludeId = null)

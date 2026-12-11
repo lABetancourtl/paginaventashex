@@ -36,9 +36,9 @@ public class UsuarioRepository : IUsuarioRepository
         await _context.SaveChangesAsync();
     }
 
-    public async Task<Usuario?> GetByIdAsync(int id)
+    public async Task<Usuario?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        return await _context.Usuarios.FindAsync(id);
+        return await _context.Usuarios.FindAsync(new object[] { id }, cancellationToken);
     }
 
     public Task UpdateAsync(Usuario usuario)
